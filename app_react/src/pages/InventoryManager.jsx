@@ -126,7 +126,7 @@ const InventoryManager = () => {
               style={{ width: '100%' }}
               value={editingValues.to_location_id}
               onChange={(val) => handleInputChange('to_location_id', val)}
-              placeholder="Select Bin"
+              placeholder="Select Location"
               dropdownStyle={{ zIndex: 1000 }}
             >
               {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
@@ -284,9 +284,9 @@ const InventoryManager = () => {
           </Text>
         </div>
 
-        <Form 
-          form={filterForm} 
-          layout="vertical" 
+        <Form
+          form={filterForm}
+          layout="vertical"
           onFinish={(v) => {
             const params = {
               ...v,

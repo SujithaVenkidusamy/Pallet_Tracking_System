@@ -45,9 +45,6 @@ This enterprise-grade Full Stack Pallet Tracking System is built with Laravel 11
    npm run dev
    ```
 
-## Access Credentials
-- **Super Admin**: `admin@pallet.com` / `password`
-- **Vendor**: `vendor@pallet.com` / `password`
 
 ## Key Features
 - **Inventory Manager**: SAP-style grid with multi-row updates and SAP sync simulation.

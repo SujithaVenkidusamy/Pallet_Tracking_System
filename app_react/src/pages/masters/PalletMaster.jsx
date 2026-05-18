@@ -4,8 +4,8 @@ import MasterCRUD from '../../components/MasterCRUD';
 
 const PalletMaster = () => {
   const columns = [
-    { title: 'Pallet Code', dataIndex: 'pallet_code', key: 'pallet_code', sorter: true },
-    { title: 'Pallet Name', dataIndex: 'pallet_name', key: 'pallet_name', sorter: true },
+    { title: 'Pallet Code', dataIndex: 'pallet_code', key: 'pallet_code' },
+    { title: 'Pallet Name', dataIndex: 'pallet_name', key: 'pallet_name' },
   ];
 
   const formFields = (
@@ -25,7 +25,7 @@ const PalletMaster = () => {
       endpoint="pallets"
       columns={columns}
       formFields={formFields}
-      searchPlaceholder="Search by code or name..."
+      hideSearch={true}
     />
   );
 };

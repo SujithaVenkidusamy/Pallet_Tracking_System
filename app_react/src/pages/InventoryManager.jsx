@@ -233,13 +233,6 @@ const InventoryManager = () => {
       children: (
         <div style={{ marginTop: 10 }}>
           <Table
-            rowSelection={{
-              type: 'checkbox',
-              selectedRowKeys: selectedReportRowKey ? [selectedReportRowKey] : [],
-              onChange: onReportSelectChange,
-              hideSelectAll: true,
-              columnTitle: 'SELECT',
-            }}
             columns={reportColumns}
             dataSource={data}
             rowKey="id"

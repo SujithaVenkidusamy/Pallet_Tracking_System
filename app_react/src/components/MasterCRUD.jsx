@@ -12,7 +12,8 @@ const MasterCRUD = ({
   columns, 
   formFields, 
   searchPlaceholder = "Search...",
-  idField = "id"
+  idField = "id",
+  hideSearch = false
 }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -134,13 +135,15 @@ const MasterCRUD = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <Title level={4} style={{ margin: 0 }}>{title} Management</Title>
         <Space>
-          <Input
-            placeholder={searchPlaceholder}
-            prefix={<SearchOutlined />}
-            onChange={(e) => handleSearch(e.target.value)}
-            style={{ width: 250 }}
-            allowClear
-          />
+          {!hideSearch && (
+            <Input
+              placeholder={searchPlaceholder}
+              prefix={<SearchOutlined />}
+              onChange={(e) => handleSearch(e.target.value)}
+              style={{ width: 250 }}
+              allowClear
+            />
+          )}
           <Button icon={<ReloadOutlined />} onClick={() => fetchData(pagination.current, searchText)} />
           <Button type="primary" icon={<PlusOutlined />} onClick={() => showModal()}>
             Add New

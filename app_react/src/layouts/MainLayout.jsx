@@ -89,8 +89,8 @@ const MainLayout = ({ children }) => {
           theme="dark"
           width={250}
         >
-          <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 18, fontWeight: 'bold', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-            {collapsed ? 'PT' : 'PALLET TRACK'}
+          <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+            <img src="/logo.png" alt="Logo" style={{ maxHeight: '48px', maxWidth: '100%', objectFit: 'contain' }} />
           </div>
           <Menu
             theme="dark"

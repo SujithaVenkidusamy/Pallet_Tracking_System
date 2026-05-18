@@ -68,7 +68,7 @@ const WarehouseMaster = () => {
   const columns = [
     { title: 'Warehouse Code', dataIndex: 'warehouse_code', key: 'warehouse_code' },
     { title: 'Warehouse Name', dataIndex: 'warehouse_name', key: 'warehouse_name' },
-    { title: 'Location', dataIndex: ['location', 'plant_location'], key: 'location' },
+    { title: 'Location', dataIndex: ['location', 'location_name'], key: 'location' },
     { 
       title: 'Status', 
       dataIndex: 'status', 
@@ -117,7 +117,7 @@ const WarehouseMaster = () => {
           </Form.Item>
           <Form.Item name="location_id" label="Location" rules={[{ required: true }]}>
             <Select placeholder="Select location">
-              {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+              {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
             </Select>
           </Form.Item>
           <Form.Item name="status" label="Status" initialValue={1}>

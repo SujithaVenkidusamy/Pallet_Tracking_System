@@ -8,16 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Update users table first to support audit fields and master mapping
         Schema::table('users', function (Blueprint $table) {
-            $table->string('employee_code')->unique()->after('email');
-            $table->string('phone_number')->nullable()->after('employee_code');
-            $table->foreignId('location_id')->nullable()->constrained('locations')->after('phone_number');
-            $table->foreignId('role_id')->nullable()->constrained('roles')->after('location_id');
-            $table->tinyInteger('status')->default(1)->after('role_id');
-            $table->timestamp('last_login')->nullable()->after('status');
+            $table->foreignId('role_id')->nullable()->after('id')->constrained('roles');
+            $table->foreignId('location_id')->nullable()->after('role_id')->constrained('locations');
+            $table->string('employee_code')->nullable()->unique()->after('email');
+            $table->tinyInteger('status')->default(1)->after('password');
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->softDeletes();
         });
 
         Schema::create('invoices', function (Blueprint $table) {
@@ -32,10 +30,12 @@ return new class extends Migration
             $table->string('customer_name');
             $table->foreignId('from_location_id')->constrained('locations');
             $table->foreignId('to_location_id')->nullable()->constrained('locations');
-            $table->enum('status', ['CREATED', 'IN-TRANSIT', 'DELIVERED', 'RECEIVED', 'RETURNED', 'CLOSED'])->default('CREATED');
+            $table->enum('status', ['IN-TRANSIT', 'DELIVERED'])->default('IN-TRANSIT');
             $table->string('pallet_mode')->nullable();
             $table->text('remarks')->nullable();
             $table->timestamp('sap_sync_at')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
 
@@ -47,6 +47,8 @@ return new class extends Migration
             $table->foreignId('location_id')->constrained('locations');
             $table->foreignId('user_id')->constrained('users');
             $table->text('remarks')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
 
@@ -69,9 +71,9 @@ return new class extends Migration
         Schema::dropIfExists('pallet_movements');
         Schema::dropIfExists('invoices');
         Schema::table('users', function (Blueprint $table) {
-            $table->dropForeign(['location_id']);
             $table->dropForeign(['role_id']);
-            $table->dropColumn(['employee_code', 'phone_number', 'location_id', 'role_id', 'status', 'last_login', 'created_by', 'updated_by', 'deleted_at']);
+            $table->dropForeign(['location_id']);
+            $table->dropColumn(['role_id', 'location_id', 'employee_code', 'status', 'created_by', 'updated_by']);
         });
     }
 };

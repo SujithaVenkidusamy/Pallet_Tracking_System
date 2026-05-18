@@ -44,7 +44,7 @@ const InventoryManager = () => {
   const fetchLocations = async () => {
     try {
       const response = await api.get('/locations');
-      setLocations(response.data || []);
+      setLocations(response.data.data || []);
     } catch (error) { }
   };
 
@@ -108,14 +108,14 @@ const InventoryManager = () => {
     { title: 'QTY', dataIndex: 'qty', key: 'qty', width: 60 },
     { title: 'UOM', dataIndex: ['product', 'uom'], key: 'uom', width: 60 },
     { title: 'CUSTOMER NAME', dataIndex: 'customer_name', key: 'customer_name', width: 130 },
-    { title: 'FROM LOCATION', dataIndex: ['from_location', 'plant_location'], key: 'from_location', width: 130 },
+    { title: 'FROM LOCATION', dataIndex: ['from_location', 'location_name'], key: 'from_location', width: 130 },
   ];
 
   const managementColumns = [
     ...commonColumns,
     {
       title: 'TO LOCATION',
-      dataIndex: ['to_location', 'plant_location'],
+      dataIndex: ['to_location', 'location_name'],
       key: 'to_location',
       width: 150,
       render: (text, record) => {
@@ -129,7 +129,7 @@ const InventoryManager = () => {
               placeholder="Select Bin"
               dropdownStyle={{ zIndex: 1000 }}
             >
-              {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+              {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
             </Select>
           );
         }
@@ -141,28 +141,11 @@ const InventoryManager = () => {
       dataIndex: 'status',
       key: 'status',
       width: 120,
-      render: (status, record) => {
-        if (record.id === selectedRowKey) {
-          return (
-            <Select
-              size="small"
-              style={{ width: '100%' }}
-              value={editingValues.status}
-              onChange={(val) => handleInputChange('status', val)}
-            >
-              <Select.Option value="IN-TRANSIT">IN-TRANSIT</Select.Option>
-              <Select.Option value="DELIVERED">DELIVERED</Select.Option>
-              <Select.Option value="RECEIVED">RECEIVED</Select.Option>
-              <Select.Option value="RETURNED">RETURNED</Select.Option>
-            </Select>
-          );
-        }
-        return (
-          <Tag color={status === 'IN-TRANSIT' ? '#fff7e6' : '#f6ffed'} style={{ color: status === 'IN-TRANSIT' ? '#d46b08' : '#389e0d', border: '1px solid ' + (status === 'IN-TRANSIT' ? '#ffd591' : '#b7eb8f'), borderRadius: '2px', fontWeight: 'bold' }}>
-            {status}
-          </Tag>
-        );
-      }
+      render: (status) => (
+        <Tag color={status === 'IN-TRANSIT' ? '#fff7e6' : '#f6ffed'} style={{ color: status === 'IN-TRANSIT' ? '#d46b08' : '#389e0d', border: '1px solid ' + (status === 'IN-TRANSIT' ? '#ffd591' : '#b7eb8f'), borderRadius: '2px', fontWeight: 'bold' }}>
+          {status}
+        </Tag>
+      )
     },
     { title: 'PALLET MODE', dataIndex: 'pallet_mode', key: 'pallet_mode', width: 110 },
     {
@@ -189,7 +172,7 @@ const InventoryManager = () => {
 
   const reportColumns = [
     ...commonColumns,
-    { title: 'TO LOCATION', dataIndex: ['to_location', 'plant_location'], key: 'to_location_report', width: 130 },
+    { title: 'TO LOCATION', dataIndex: ['to_location', 'location_name'], key: 'to_location_report', width: 130 },
     {
       title: 'STATUS',
       dataIndex: 'status',
@@ -208,7 +191,7 @@ const InventoryManager = () => {
   const items = [
     {
       key: '1',
-      label: 'Inventory Management',
+      label: 'Invoice Details',
       children: (
         <div style={{ marginTop: 10 }}>
           <Table
@@ -284,7 +267,10 @@ const InventoryManager = () => {
           <Text type="secondary" style={{ fontSize: 10 }}></Text>
         </div>
         <Space size="middle">
-          <Button icon={<ReloadOutlined />} onClick={() => fetchData()} loading={loading}>Refresh</Button>
+          <Button icon={<ReloadOutlined />} onClick={() => {
+            filterForm.resetFields();
+            fetchData();
+          }} loading={loading}>Refresh</Button>
         </Space>
       </div>
 
@@ -298,7 +284,18 @@ const InventoryManager = () => {
           </Text>
         </div>
 
-        <Form form={filterForm} layout="vertical" onFinish={(v) => fetchData(v)}>
+        <Form 
+          form={filterForm} 
+          layout="vertical" 
+          onFinish={(v) => {
+            const params = {
+              ...v,
+              from_date: v.from_date ? v.from_date.format('YYYY-MM-DD') : undefined,
+              to_date: v.to_date ? v.to_date.format('YYYY-MM-DD') : undefined,
+            };
+            fetchData(params);
+          }}
+        >
           <div style={{ display: 'flex', gap: 20, width: '100%' }}>
             <div style={{ flex: 1 }}>
               <Form.Item name="from_date" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Invoice From Date</span>}>
@@ -313,14 +310,14 @@ const InventoryManager = () => {
             <div style={{ flex: 1 }}>
               <Form.Item name="from_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>From Location</span>}>
                 <Select placeholder="All Locations" style={{ height: 35 }}>
-                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
             </div>
             <div style={{ flex: 1 }}>
               <Form.Item name="to_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>To Location</span>}>
                 <Select placeholder="All Locations" style={{ height: 35 }}>
-                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
             </div>

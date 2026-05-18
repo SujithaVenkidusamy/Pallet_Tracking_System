@@ -81,17 +81,17 @@ const MobileReports = () => {
   return (
     <div style={{ background: '#fff', minHeight: '100vh' }}>
       <div className="mobile-content">
-        <div style={{ marginBottom: 24 }}>
+        <div style={{ marginBottom: 16 }}>
           <Title level={1} style={{ margin: '0 0 6px 0', fontSize: 30, fontWeight: 700 }}>Customer Reports</Title>
           <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Real-time inventory and receipt logs for your locations.</Text>
         </div>
 
         <div className="mobile-filter-box">
           <Form form={filterForm} layout="vertical" onValuesChange={onFilterChange}>
-            <Form.Item name="location_id" label={<span className="mobile-label">Location</span>} style={{ marginBottom: 12 }}>
+            <Form.Item name="from_location_id" label={<span className="mobile-label">Location</span>} style={{ marginBottom: 12 }}>
               <Select placeholder="All Locations" style={{ height: 44, borderRadius: 4 }}>
                 <Select.Option value="">All Locations</Select.Option>
-                {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+                {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
               </Select>
             </Form.Item>
 

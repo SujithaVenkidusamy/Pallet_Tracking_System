@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class PalletMovement extends Model
 {
     use HasFactory;
-    protected $fillable = ['invoice_id', 'from_status', 'to_status', 'location_id', 'user_id', 'remarks'];
+    protected $fillable = ['invoice_id', 'from_status', 'to_status', 'location_id', 'user_id', 'vendor_id', 'remarks'];
 
     public function invoice() {
         return $this->belongsTo(Invoice::class);
@@ -20,5 +20,9 @@ class PalletMovement extends Model
 
     public function user() {
         return $this->belongsTo(User::class);
+    }
+
+    public function vendor() {
+        return $this->belongsTo(Vendor::class);
     }
 }

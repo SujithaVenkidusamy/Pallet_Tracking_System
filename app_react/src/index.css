@@ -42,12 +42,12 @@ body {
   border: 1px solid #e8e8e8;
   border-radius: 4px;
   padding: 16px;
-  margin-bottom: 32px;
+  margin-bottom: 16px;
   background: #ffffff;
 }
 
 .mobile-content {
-  padding: 28px var(--mobile-padding) 120px;
+  padding: 16px var(--mobile-padding) 16px;
 }
 
 .mobile-label {

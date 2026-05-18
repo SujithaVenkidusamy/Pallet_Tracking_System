@@ -24,25 +24,19 @@ return new class extends Migration
             $table->string('product_code')->unique();
             $table->string('product_name');
             $table->text('description')->nullable();
-            $table->string('uom');
+            $table->string('uom')->nullable();
+            $table->foreignId('pallet_id')->nullable()->constrained('pallets');
+            $table->string('pallet_name')->nullable(); // Mapped from pallet master
+            $table->string('pallet_code')->nullable(); // Mapped from pallet master
             $table->tinyInteger('status')->default(1);
             $table->unsignedBigInteger('created_by')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('product_pallet_mappings', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('product_id')->constrained('products');
-            $table->foreignId('pallet_id')->constrained('pallets');
-            $table->text('remarks')->nullable();
-            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('product_pallet_mappings');
         Schema::dropIfExists('products');
         Schema::dropIfExists('pallets');
     }

@@ -42,8 +42,8 @@ const PalletStatusView = () => {
     { title: 'QTY', dataIndex: 'qty', key: 'qty', width: 60 },
     { title: 'UOM', dataIndex: ['product', 'uom'], key: 'uom', width: 60 },
     { title: 'CUSTOMER NAME', dataIndex: 'customer_name', key: 'customer_name', width: 130 },
-    { title: 'FROM LOCATION', dataIndex: ['from_location', 'plant_location'], key: 'from_location', width: 130 },
-    { title: 'TO LOCATION', dataIndex: ['to_location', 'plant_location'], key: 'to_location', width: 130 },
+    { title: 'FROM LOCATION', dataIndex: ['from_location', 'location_name'], key: 'from_location', width: 130 },
+    { title: 'TO LOCATION', dataIndex: ['to_location', 'location_name'], key: 'to_location', width: 130 },
     {
       title: 'STATUS',
       dataIndex: 'status',
@@ -88,14 +88,14 @@ const PalletStatusView = () => {
             <div style={{ flex: 1 }}>
               <Form.Item name="from_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>From Location</span>}>
                 <Select placeholder="All Locations" style={{ height: 35 }}>
-                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
             </div>
             <div style={{ flex: 1 }}>
               <Form.Item name="to_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>To Location</span>}>
                 <Select placeholder="All Locations" style={{ height: 35 }}>
-                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
             </div>

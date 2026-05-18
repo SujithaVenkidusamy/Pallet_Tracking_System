@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -18,6 +19,10 @@ class AuthController extends Controller
         ]);
 
         $user = User::with(['role', 'location'])->where('email', $request->email)->first();
+        
+        if (!$user) {
+            $user = Vendor::with(['role', 'warehouse'])->where('email', $request->email)->first();
+        }
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
@@ -49,9 +54,16 @@ class AuthController extends Controller
 
     public function me(Request $request)
     {
+        $user = $request->user();
+        if ($user instanceof Vendor) {
+            $user->load(['role', 'warehouse']);
+        } else {
+            $user->load(['role', 'location']);
+        }
+        
         return response()->json([
             'success' => true,
-            'data' => $request->user()->load(['role', 'location'])
+            'data' => $user
         ]);
     }
 }

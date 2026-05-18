@@ -64,22 +64,35 @@ class InventoryService
     {
         $query = Invoice::with(['pallet', 'product', 'fromLocation', 'toLocation']);
 
-        if (isset($filters['from_date'])) {
-            $query->where('inv_from_date', '>=', $filters['from_date']);
+        if (!empty($filters['from_date']) && !empty($filters['to_date'])) {
+            $query->where('inv_from_date', '>=', $filters['from_date'])
+                  ->where('inv_to_date', '<=', $filters['to_date']);
+        } elseif (!empty($filters['from_date'])) {
+            $query->where('inv_from_date', $filters['from_date']);
+        } elseif (!empty($filters['to_date'])) {
+            $query->where('inv_to_date', $filters['to_date']);
         }
-        if (isset($filters['to_date'])) {
-            $query->where('inv_to_date', '<=', $filters['to_date']);
+        if (!empty($filters['from_location_id'])) {
+            $query->where('from_location_id', $filters['from_location_id']);
         }
-        if (isset($filters['customer_code'])) {
-            $query->where('customer_name', 'like', '%' . $filters['customer_code'] . '%');
+        if (!empty($filters['to_location_id'])) {
+            $query->where('to_location_id', $filters['to_location_id']);
+        }
+        if (!empty($filters['pallet_code'])) {
+            $query->whereHas('pallet', function($q) use ($filters) {
+                $q->where('pallet_code', 'like', '%' . $filters['pallet_code'] . '%');
+            });
+        }
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
         }
 
         return $query->paginate(15);
     }
 
-    public function updatePalletStatus($invoiceId, $data, $userId)
+    public function updatePalletStatus($invoiceId, $data, $authUser)
     {
-        return DB::transaction(function () use ($invoiceId, $data, $userId) {
+        return DB::transaction(function () use ($invoiceId, $data, $authUser) {
             $invoice = Invoice::findOrFail($invoiceId);
             $oldStatus = $invoice->status;
 
@@ -95,7 +108,8 @@ class InventoryService
                 'from_status' => $oldStatus,
                 'to_status' => $invoice->status,
                 'location_id' => $invoice->to_location_id ?? $invoice->from_location_id,
-                'user_id' => $userId,
+                'user_id' => $authUser instanceof \App\Models\User ? $authUser->id : null,
+                'vendor_id' => $authUser instanceof \App\Models\Vendor ? $authUser->id : null,
                 'remarks' => $data['remarks'] ?? 'Status updated',
             ]);
 

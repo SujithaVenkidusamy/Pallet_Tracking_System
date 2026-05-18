@@ -32,7 +32,7 @@ const StockTransfer = () => {
     setLoading(true);
     try {
       // Items that are RECEIVED are available for transfer
-      const response = await api.get('/inventory', { params: { ...filters, status: 'RECEIVED' } });
+      const response = await api.get('/inventory', { params: { ...filters, status: 'DELIVERED' } });
       setData(response.data.data || []);
     } catch (error) {
       message.error('Failed to fetch available stock');
@@ -61,7 +61,7 @@ const StockTransfer = () => {
   return (
     <div style={{ background: '#fff', minHeight: '100vh' }}>
       <div className="mobile-content">
-        <div style={{ marginBottom: 28 }}>
+        <div style={{ marginBottom: 16 }}>
           <Title level={1} style={{ margin: '0 0 6px 0', fontSize: 30, fontWeight: 700 }}>Stock Transfer</Title>
           <Text style={{ fontSize: 14, color: '#8c8c8c' }}>Move inventory between warehouse locations.</Text>
         </div>
@@ -70,13 +70,13 @@ const StockTransfer = () => {
           <Form form={filterForm} layout="vertical" onValuesChange={onFilterChange}>
             <Form.Item name="from_location_id" label={<span className="mobile-label">From Location</span>} style={{ marginBottom: 16 }}>
               <Select placeholder="Select Source Bin..." style={{ height: 44, borderRadius: 4 }}>
-                {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+                {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
               </Select>
             </Form.Item>
 
             <Form.Item name="to_location_id" label={<span className="mobile-label">To Location</span>} style={{ marginBottom: 16 }}>
               <Select placeholder="Select Destination Bin..." style={{ height: 44, borderRadius: 4 }}>
-                {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+                {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
               </Select>
             </Form.Item>
 

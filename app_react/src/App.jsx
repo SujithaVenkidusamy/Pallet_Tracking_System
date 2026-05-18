@@ -6,20 +6,27 @@ import MainLayout from './layouts/MainLayout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import InventoryManager from './pages/InventoryManager';
-import PalletMaster from './pages/PalletMaster';
 import MobileReceipt from './pages/MobileReceipt';
 import StockTransfer from './pages/StockTransfer';
 import MobileReports from './pages/MobileReports';
 import PalletStatusView from './pages/PalletStatusView';
-import WarehouseMaster from './pages/WarehouseMaster';
 
-const ProtectedRoute = ({ children, roleRequired }) => {
+// Masters
+import PalletMaster from './pages/masters/PalletMaster';
+import LocationMaster from './pages/masters/LocationMaster';
+import WarehouseMaster from './pages/masters/WarehouseMaster';
+import RoleMaster from './pages/masters/RoleMaster';
+import UserMaster from './pages/masters/UserMaster';
+import VendorMaster from './pages/masters/VendorMaster';
+import ProductMaster from './pages/masters/ProductMaster';
+
+const ProtectedRoute = ({ children, rolesAllowed }) => {
   const { isAuthenticated, loading, user } = useAuth();
   
   if (loading) return null;
   if (!isAuthenticated) return <Navigate to="/login" />;
   
-  if (roleRequired && user?.role?.role_code !== roleRequired) {
+  if (rolesAllowed && !rolesAllowed.includes(user?.role?.role_code)) {
     return <Navigate to="/" />;
   }
 
@@ -46,13 +53,25 @@ const App = () => {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<Login />} />
+            
+            {/* Common Protected Routes */}
             <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/inventory" element={<ProtectedRoute><InventoryManager /></ProtectedRoute>} />
-            <Route path="/pallets" element={<ProtectedRoute><PalletMaster /></ProtectedRoute>} />
-            <Route path="/receipt" element={<ProtectedRoute roleRequired="VENDOR"><MobileReceipt /></ProtectedRoute>} />
-            <Route path="/transfer" element={<ProtectedRoute roleRequired="VENDOR"><StockTransfer /></ProtectedRoute>} />
-            <Route path="/reports" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
-            <Route path="/warehouses" element={<ProtectedRoute><WarehouseMaster /></ProtectedRoute>} />
+            <Route path="/inventory" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER']}><InventoryManager /></ProtectedRoute>} />
+            <Route path="/reports" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER', 'VENDOR']}><ReportsPage /></ProtectedRoute>} />
+
+            {/* Super Admin Masters */}
+            <Route path="/masters/pallets" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletMaster /></ProtectedRoute>} />
+            <Route path="/masters/locations" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationMaster /></ProtectedRoute>} />
+            <Route path="/masters/warehouses" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><WarehouseMaster /></ProtectedRoute>} />
+            <Route path="/masters/roles" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><RoleMaster /></ProtectedRoute>} />
+            <Route path="/masters/users" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
+            <Route path="/masters/vendors" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><VendorMaster /></ProtectedRoute>} />
+            <Route path="/masters/products" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><ProductMaster /></ProtectedRoute>} />
+
+            {/* Vendor Mobile Routes */}
+            <Route path="/receipt" element={<ProtectedRoute rolesAllowed={['VENDOR']}><MobileReceipt /></ProtectedRoute>} />
+            <Route path="/transfer" element={<ProtectedRoute rolesAllowed={['VENDOR']}><StockTransfer /></ProtectedRoute>} />
+            
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </BrowserRouter>

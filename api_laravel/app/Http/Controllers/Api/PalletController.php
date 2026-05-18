@@ -3,44 +3,49 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Services\Masters\PalletService;
+use App\Models\Pallet;
 use Illuminate\Http\Request;
 
 class PalletController extends Controller
 {
-    protected $service;
-
-    public function __construct(PalletService $service)
-    {
-        $this->service = $service;
-    }
-
     public function index(Request $request)
     {
-        $pallets = $this->service->getAllPallets($request->all());
-        return response()->json(['success' => true, 'data' => $pallets]);
+        $query = Pallet::query();
+        if ($request->has('search')) {
+            $query->where('pallet_name', 'like', '%' . $request->search . '%')
+                  ->orWhere('pallet_code', 'like', '%' . $request->search . '%');
+        }
+        return response()->json(['success' => true, 'data' => $query->paginate(15)]);
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'pallet_code' => 'required|unique:pallets',
             'pallet_name' => 'required',
+            'status' => 'required|in:0,1',
         ]);
         
-        $pallet = $this->service->createPallet($request->all());
+        $pallet = Pallet::create($validated);
         return response()->json(['success' => true, 'data' => $pallet]);
     }
 
     public function update(Request $request, $id)
     {
-        $this->service->updatePallet($id, $request->all());
-        return response()->json(['success' => true, 'message' => 'Pallet updated']);
+        $pallet = Pallet::findOrFail($id);
+        $validated = $request->validate([
+            'pallet_code' => 'required|unique:pallets,pallet_code,' . $id,
+            'pallet_name' => 'required',
+            'status' => 'required|in:0,1',
+        ]);
+        
+        $pallet->update($validated);
+        return response()->json(['success' => true, 'data' => $pallet]);
     }
 
     public function destroy($id)
     {
-        $this->service->deletePallet($id);
+        Pallet::findOrFail($id)->delete();
         return response()->json(['success' => true, 'message' => 'Pallet deleted']);
     }
 }

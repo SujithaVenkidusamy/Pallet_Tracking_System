@@ -43,7 +43,7 @@ const MobileReceipt = () => {
 
   const handleAcknowledge = async (id, values) => {
     try {
-      await api.put(`/inventory/${id}`, { ...values, status: 'RECEIVED' });
+      await api.put(`/inventory/${id}`, { ...values, status: 'DELIVERED' });
       message.success('Item acknowledged successfully');
       fetchPending();
     } catch (error) {
@@ -64,7 +64,7 @@ const MobileReceipt = () => {
   return (
     <div style={{ background: '#fff', minHeight: '100vh' }}>
       <div className="mobile-content">
-        <div style={{ marginBottom: 28 }}>
+        <div style={{ marginBottom: 16 }}>
           <Text style={{ fontSize: 13, color: '#8c8c8c' }}>Good morning,</Text>
           <Title level={1} style={{ margin: '2px 0 20px 0', fontSize: 32, fontWeight: 700 }}>Welcome, User</Title>
           
@@ -75,16 +75,16 @@ const MobileReceipt = () => {
         <div className="mobile-filter-box">
           <Form form={filterForm} layout="vertical" onValuesChange={onFilterChange}>
             <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-              <Form.Item name="your_location_id" label={<span className="mobile-label">YOUR LOCATION</span>} style={{ flex: 1, marginBottom: 0 }}>
+              <Form.Item name="to_location_id" label={<span className="mobile-label">YOUR LOCATION</span>} style={{ flex: 1, marginBottom: 0 }}>
                 <Select placeholder="All" style={{ height: 42, borderRadius: 4 }}>
                   <Select.Option value="">All</Select.Option>
-                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
               <Form.Item name="from_location_id" label={<span className="mobile-label">FROM LOCATION</span>} style={{ flex: 1, marginBottom: 0 }}>
                 <Select placeholder="All" style={{ height: 42, borderRadius: 4 }}>
                   <Select.Option value="">All</Select.Option>
-                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.plant_location}</Select.Option>)}
+                  {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
             </div>
@@ -119,7 +119,7 @@ const MobileReceipt = () => {
             </div>
 
             <div className="gray-card-box" style={{ margin: '0 20px 20px 20px', display: 'flex', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 11, color: '#595959' }}>FROM LOCATION: <Text strong style={{ fontSize: 11, color: '#000' }}>{item.from_location?.plant_location}</Text></Text>
+              <Text style={{ fontSize: 11, color: '#595959' }}>FROM LOCATION: <Text strong style={{ fontSize: 11, color: '#000' }}>{item.from_location?.location_name}</Text></Text>
               <Text style={{ fontSize: 11, color: '#595959' }}>PALLET CODE: <Text strong style={{ fontSize: 11, color: '#000' }}>{item.pallet?.pallet_code}</Text></Text>
             </div>
 

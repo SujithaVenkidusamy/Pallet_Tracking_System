@@ -15,7 +15,11 @@ import {
   InboxOutlined,
   BarChartOutlined,
   AppstoreOutlined,
-  MenuOutlined
+  MenuOutlined,
+  SafetyCertificateOutlined,
+  TeamOutlined,
+  TagsOutlined,
+  BankOutlined
 } from '@ant-design/icons';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -27,21 +31,35 @@ const MainLayout = ({ children }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const { token: { colorBgContainer, borderRadiusLG } } = theme.useToken();
+  const { token: { colorBgContainer } } = theme.useToken();
 
-  const isVendor = user?.role?.role_code === 'VENDOR';
-  const isAdmin = ['SUPER_ADMIN', 'ADMIN'].includes(user?.role?.role_code);
-  const isRegularUser = user?.role?.role_code === 'USER';
+  const roleCode = user?.role?.role_code;
+  const isVendor = roleCode === 'VENDOR';
+  const isSuperAdmin = roleCode === 'SUPER_ADMIN';
+  const isAdmin = roleCode === 'ADMIN';
+  const isUser = roleCode === 'USER';
 
-  const showSidebar = !isVendor && (isAdmin || isRegularUser);
+  const showSidebar = !isVendor && (isSuperAdmin || isAdmin || isUser);
   const showDesktopHeader = !isVendor;
 
   const menuItems = [
-    ...(isAdmin || isRegularUser ? [
-      { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
-      { key: '/inventory', icon: <DatabaseOutlined />, label: 'Inventory Manager' },
-      { key: '/pallets', icon: <BarcodeOutlined />, label: 'Pallet Master' },
-      { key: '/warehouses', icon: <EnvironmentOutlined />, label: 'Warehouse Master' },
+    { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
+    { key: '/inventory', icon: <DatabaseOutlined />, label: 'Inventory Manager' },
+    ...(isSuperAdmin ? [
+      {
+        key: 'masters',
+        icon: <AppstoreOutlined />,
+        label: 'Masters',
+        children: [
+          { key: '/masters/pallets', icon: <BarcodeOutlined />, label: 'Pallet Master' },
+          { key: '/masters/locations', icon: <EnvironmentOutlined />, label: 'Location Master' },
+          { key: '/masters/warehouses', icon: <BankOutlined />, label: 'Warehouse Master' },
+          { key: '/masters/roles', icon: <SafetyCertificateOutlined />, label: 'Role Master' },
+          { key: '/masters/users', icon: <TeamOutlined />, label: 'User Master' },
+          { key: '/masters/vendors', icon: <TeamOutlined />, label: 'Vendor Master' },
+          { key: '/masters/products', icon: <TagsOutlined />, label: 'Product Master' },
+        ]
+      }
     ] : []),
   ];
 
@@ -69,8 +87,9 @@ const MainLayout = ({ children }) => {
           collapsed={collapsed} 
           className="desktop-only"
           theme="dark"
+          width={250}
         >
-          <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 18, fontWeight: 'bold' }}>
+          <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 18, fontWeight: 'bold', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
             {collapsed ? 'PT' : 'PALLET TRACK'}
           </div>
           <Menu
@@ -79,12 +98,12 @@ const MainLayout = ({ children }) => {
             selectedKeys={[location.pathname]}
             items={menuItems}
             onClick={({ key }) => navigate(key)}
+            defaultOpenKeys={['masters']}
           />
         </Sider>
       )}
       
       <Layout>
-        {/* Desktop Header */}
         {showDesktopHeader && (
           <Header className="desktop-only" style={{ padding: '0 24px', background: colorBgContainer, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -95,25 +114,24 @@ const MainLayout = ({ children }) => {
                 style={{ fontSize: '16px', width: 64, height: 64 }}
               />
               <span style={{ fontSize: 18, fontWeight: 600, marginLeft: 16 }}>
-                {menuItems.find(item => item.key === location.pathname)?.label || 'Pallet Tracking System'}
+                Pallet Tracking System
               </span>
             </div>
             
             <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-              <Badge count={5}>
-                <BellOutlined style={{ fontSize: 20, cursor: 'pointer' }} />
-              </Badge>
               <Dropdown menu={{ items: userMenuItems }}>
                 <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Avatar icon={<UserOutlined />} />
-                  <span className="desktop-only">{user?.name || 'User'}</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.2' }}>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{user?.name || 'User'}</span>
+                    <span style={{ fontSize: 11, color: '#8c8c8c' }}>{roleCode}</span>
+                  </div>
                 </div>
               </Dropdown>
             </div>
           </Header>
         )}
 
-        {/* Global Mobile Header for Vendors */}
         {isVendor && (
           <div className="mobile-header" style={{ position: 'fixed', width: '100%', top: 0, zIndex: 1000 }}>
              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -121,7 +139,6 @@ const MainLayout = ({ children }) => {
                 <span style={{ fontSize: 16, fontWeight: 600 }}>Inventory Management</span>
              </div>
              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                <BellOutlined style={{ fontSize: 20 }} />
                 <Dropdown menu={{ items: userMenuItems }} trigger={['click']}>
                   <UserOutlined style={{ fontSize: 22, cursor: 'pointer' }} />
                 </Dropdown>
@@ -130,14 +147,25 @@ const MainLayout = ({ children }) => {
         )}
         
         <Content className={isVendor ? "layout-content vendor-layout" : "layout-content"}>
-          {children}
+          <div style={{ padding: isVendor ? 0 : 24, paddingTop: isVendor ? 56 : 24, paddingBottom: isVendor ? 70 : 24, minHeight: 360 }}>
+            {children}
+          </div>
         </Content>
 
         <div className={isVendor ? "mobile-bottom-nav vendor-nav" : "mobile-bottom-nav mobile-only"}>
-          <NavItem to="/" icon={<AppstoreOutlined style={{ fontSize: 20 }} />} label="Dashboard" />
-          <NavItem to="/receipt" icon={<InboxOutlined style={{ fontSize: 20 }} />} label="Inventory" />
-          <NavItem to="/transfer" icon={<SwapOutlined style={{ fontSize: 20 }} />} label="Transfer" />
-          <NavItem to="/reports" icon={<BarChartOutlined style={{ fontSize: 20 }} />} label="Reports" />
+          {isVendor ? (
+            <>
+              <NavItem to="/" icon={<AppstoreOutlined style={{ fontSize: 20 }} />} label="Dashboard" />
+              <NavItem to="/receipt" icon={<InboxOutlined style={{ fontSize: 20 }} />} label="Inventory" />
+              <NavItem to="/transfer" icon={<SwapOutlined style={{ fontSize: 20 }} />} label="Transfer" />
+              <NavItem to="/reports" icon={<BarChartOutlined style={{ fontSize: 20 }} />} label="Reports" />
+            </>
+          ) : (
+            <>
+              <NavItem to="/" icon={<AppstoreOutlined style={{ fontSize: 20 }} />} label="Dashboard" />
+              <NavItem to="/inventory" icon={<DatabaseOutlined style={{ fontSize: 20 }} />} label="Manager" />
+            </>
+          )}
         </div>
       </Layout>
     </Layout>

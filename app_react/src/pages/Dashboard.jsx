@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Row, Col, Card, Statistic, Typography, Skeleton } from 'antd';
 import { BarcodeOutlined, HistoryOutlined, CheckCircleOutlined, UserOutlined } from '@ant-design/icons';
 import api from '../api/axios';
+import moment from 'moment';
 
 const { Title } = Typography;
 
@@ -26,7 +27,7 @@ const Dashboard = () => {
   const statCards = [
     { title: 'Total Pallets', value: stats?.total_pallets, icon: <BarcodeOutlined style={{ color: '#1890ff' }} />, color: '#1890ff' },
     { title: 'In-Transit', value: stats?.in_transit, icon: <HistoryOutlined style={{ color: '#faad14' }} />, color: '#faad14' },
-    { title: 'Received', value: stats?.received, icon: <CheckCircleOutlined style={{ color: '#52c41a' }} />, color: '#52c41a' },
+    { title: 'Delivered', value: stats?.delivered, icon: <CheckCircleOutlined style={{ color: '#52c41a' }} />, color: '#52c41a' },
     { title: 'Total Users', value: stats?.total_users, icon: <UserOutlined style={{ color: '#722ed1' }} />, color: '#722ed1' },
   ];
 
@@ -61,16 +62,24 @@ const Dashboard = () => {
         </Col>
         <Col xs={24} lg={8}>
           <Card title="Recent Notifications" className="enterprise-card" style={{ height: 400 }}>
-             <div style={{ padding: 8 }}>
-                <div style={{ marginBottom: 16 }}>
-                   <Typography.Text strong>New SAP Sync</Typography.Text><br/>
-                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>10 minutes ago</Typography.Text>
-                </div>
-                <div style={{ marginBottom: 16 }}>
-                   <Typography.Text strong>Pallet P-01 Received</Typography.Text><br/>
-                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>2 hours ago</Typography.Text>
-                </div>
-             </div>
+              <div style={{ padding: 8, height: '100%', overflowY: 'auto' }}>
+                 {(stats?.recent_movements || []).map((movement) => (
+                    <div key={movement.id} style={{ marginBottom: 16, borderBottom: '1px solid #f0f0f0', paddingBottom: 8 }}>
+                       <Typography.Text strong>
+                         Pallet moved to {movement.to_status}
+                       </Typography.Text><br/>
+                       <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                         {movement.location ? movement.location.location_name : 'Unknown location'} • By {movement.user ? movement.user.name : (movement.vendor ? movement.vendor.name : 'System')}
+                       </Typography.Text><br/>
+                       <Typography.Text type="secondary" style={{ fontSize: 11, fontStyle: 'italic' }}>
+                         {moment(movement.created_at).fromNow()}
+                       </Typography.Text>
+                    </div>
+                 ))}
+                 {(!stats?.recent_movements || stats.recent_movements.length === 0) && (
+                    <div style={{ color: '#999', textAlign: 'center', marginTop: 20 }}>No recent movements</div>
+                 )}
+              </div>
           </Card>
         </Col>
       </Row>

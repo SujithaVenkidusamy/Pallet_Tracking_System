@@ -2,27 +2,25 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use App\Traits\Auditable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, \Illuminate\Database\Eloquent\SoftDeletes, \Laravel\Sanctum\HasApiTokens;
+    use HasApiTokens, HasFactory, Notifiable, Auditable;
 
     protected $fillable = [
         'name',
         'email',
         'password',
-        'employee_code',
-        'phone_number',
-        'location_id',
         'role_id',
+        'location_id',
+        'warehouse_id',
+        'employee_code',
         'status',
-        'last_login',
         'created_by',
         'updated_by',
     ];
@@ -37,8 +35,6 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'last_login' => 'datetime',
-            'status' => 'integer',
         ];
     }
 
@@ -50,5 +46,10 @@ class User extends Authenticatable
     public function location()
     {
         return $this->belongsTo(Location::class);
+    }
+
+    public function warehouse()
+    {
+        return $this->belongsTo(Warehouse::class);
     }
 }

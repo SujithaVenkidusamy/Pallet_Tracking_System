@@ -11,7 +11,9 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with('pallet');
+        $query = Product::with(['pallet' => function($q) {
+            $q->withCount('products');
+        }]);
         if ($request->has('search')) {
             $query->where('product_name', 'like', '%' . $request->search . '%')
                   ->orWhere('product_code', 'like', '%' . $request->search . '%');
@@ -26,6 +28,7 @@ class ProductController extends Controller
             'product_name' => 'required',
             'pallet_id' => 'required|exists:pallets,id',
             'status' => 'required|in:0,1',
+            'product_per_pallet' => 'nullable|integer|min:0',
         ]);
         
         // Auto-map pallet details
@@ -45,6 +48,7 @@ class ProductController extends Controller
             'product_name' => 'required',
             'pallet_id' => 'required|exists:pallets,id',
             'status' => 'required|in:0,1',
+            'product_per_pallet' => 'nullable|integer|min:0',
         ]);
         
         // Auto-map pallet details

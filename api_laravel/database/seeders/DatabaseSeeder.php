@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Models\Location;
 use App\Models\Pallet;
 use App\Models\Product;
-use App\Models\Warehouse;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +20,6 @@ class DatabaseSeeder extends Seeder
         User::truncate();
         \App\Models\Vendor::truncate();
         Product::truncate();
-        Warehouse::truncate();
         Location::truncate();
         Role::truncate();
         Pallet::truncate();
@@ -49,10 +47,10 @@ class DatabaseSeeder extends Seeder
         $loc2 = Location::create(['location_name' => 'Chennai Plant', 'location_code' => 'MAA-PL1', 'status' => 1]);
         $loc3 = Location::create(['location_name' => 'Bangalore Plant', 'location_code' => 'BLR-PL2', 'status' => 1]);
 
-        // 3. Warehouses (Vendor / Storage locations mapped to Plants)
-        $wh1 = Warehouse::create(['warehouse_name' => 'CBE Main Storage', 'location_id' => $loc1->id, 'status' => 1]);
-        $wh2 = Warehouse::create(['warehouse_name' => 'Chennai Vendor Depot', 'location_id' => $loc2->id, 'status' => 1]);
-        $wh3 = Warehouse::create(['warehouse_name' => 'Bangalore Transit WH', 'location_id' => $loc3->id, 'status' => 1]);
+        // 3. Warehouses (Seeded directly as Locations)
+        $wh1 = Location::create(['location_name' => 'CBE Main Storage', 'location_code' => 'CBE-STOR', 'status' => 1]);
+        $wh2 = Location::create(['location_name' => 'Chennai Vendor Depot', 'location_code' => 'MAA-DEPOT', 'status' => 1]);
+        $wh3 = Location::create(['location_name' => 'Bangalore Transit WH', 'location_code' => 'BLR-TRANS', 'status' => 1]);
 
         // 4. Pallets
         $p1 = Pallet::create(['pallet_code' => 'PLT-1001', 'pallet_name' => 'Heavy Duty Wooden Pallet', 'status' => 1]);
@@ -67,7 +65,8 @@ class DatabaseSeeder extends Seeder
             'pallet_id' => $p1->id,
             'pallet_name' => $p1->pallet_name,
             'pallet_code' => $p1->pallet_code,
-            'status' => 1
+            'status' => 1,
+            'product_per_pallet' => 100
         ]);
         
         Product::create([
@@ -77,7 +76,8 @@ class DatabaseSeeder extends Seeder
             'pallet_id' => $p2->id,
             'pallet_name' => $p2->pallet_name,
             'pallet_code' => $p2->pallet_code,
-            'status' => 1
+            'status' => 1,
+            'product_per_pallet' => 200
         ]);
 
         // 6. Users (Mapped to Location Master)
@@ -111,13 +111,13 @@ class DatabaseSeeder extends Seeder
             'status' => 1
         ]);
 
-        // 7. Vendors (Mapped to Warehouse Master)
+        // 7. Vendors (Mapped to Location Master)
         \App\Models\Vendor::create([
             'name' => 'ABC Logistics Vendor',
             'email' => 'vendor1@logistics.com',
             'password' => Hash::make('password'),
             'role_id' => $vendorRole->id,
-            'warehouse_id' => $wh1->id, // Warehouse Location
+            'location_id' => $wh1->id, // Location
             'employee_code' => 'VEND-001',
             'status' => 1
         ]);
@@ -127,7 +127,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'vendor2@traders.com',
             'password' => Hash::make('password'),
             'role_id' => $vendorRole->id,
-            'warehouse_id' => $wh2->id, // Warehouse Location
+            'location_id' => $wh2->id, // Location
             'employee_code' => 'VEND-002',
             'status' => 1
         ]);
@@ -137,7 +137,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'vendor3@express.com',
             'password' => Hash::make('password'),
             'role_id' => $vendorRole->id,
-            'warehouse_id' => $wh3->id, // Warehouse Location
+            'location_id' => $wh3->id, // Location
             'employee_code' => 'VEND-003',
             'status' => 1
         ]);

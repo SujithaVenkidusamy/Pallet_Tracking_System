@@ -4,7 +4,6 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\PalletController;
 use App\Http\Controllers\Api\LocationController;
-use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VendorController;
@@ -24,7 +23,6 @@ Route::middleware('auth:sanctum')->group(function () {
     // Master Routes (CRUD)
     Route::apiResource('pallets', PalletController::class);
     Route::apiResource('locations', LocationController::class);
-    Route::apiResource('warehouses', WarehouseController::class);
     Route::apiResource('roles', RoleController::class);
     Route::apiResource('users', UserController::class);
     Route::apiResource('vendors', VendorController::class);

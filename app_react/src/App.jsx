@@ -14,7 +14,6 @@ import PalletStatusView from './pages/PalletStatusView';
 // Masters
 import PalletMaster from './pages/masters/PalletMaster';
 import LocationMaster from './pages/masters/LocationMaster';
-import WarehouseMaster from './pages/masters/WarehouseMaster';
 import RoleMaster from './pages/masters/RoleMaster';
 import UserMaster from './pages/masters/UserMaster';
 import VendorMaster from './pages/masters/VendorMaster';
@@ -62,7 +61,6 @@ const App = () => {
             {/* Super Admin Masters */}
             <Route path="/masters/pallets" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletMaster /></ProtectedRoute>} />
             <Route path="/masters/locations" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationMaster /></ProtectedRoute>} />
-            <Route path="/masters/warehouses" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><WarehouseMaster /></ProtectedRoute>} />
             <Route path="/masters/roles" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><RoleMaster /></ProtectedRoute>} />
             <Route path="/masters/users" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
             <Route path="/masters/vendors" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><VendorMaster /></ProtectedRoute>} />

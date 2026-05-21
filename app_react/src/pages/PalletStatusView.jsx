@@ -34,8 +34,7 @@ const PalletStatusView = () => {
   };
 
   const columns = [
-    { title: 'INV FROM DATE', dataIndex: 'inv_from_date', key: 'inv_from_date', width: 110, render: (date) => moment(date).format('DD-MM-YYYY') },
-    { title: 'INV TO DATE', dataIndex: 'inv_to_date', key: 'inv_to_date', width: 110, render: (date) => moment(date).format('DD-MM-YYYY') },
+    { title: 'INVOICE DATE', dataIndex: 'inv_from_date', key: 'inv_from_date', width: 110, render: (date) => moment(date).format('DD-MM-YYYY') },
     { title: 'PLANT', dataIndex: 'plant', key: 'plant', width: 70 },
     { title: 'PALLET CODE', dataIndex: ['pallet', 'pallet_code'], key: 'pallet_code', width: 110 },
     { title: 'DESCRIPTION', dataIndex: ['product', 'product_name'], key: 'product_name', width: 180 },
@@ -73,33 +72,44 @@ const PalletStatusView = () => {
       </div>
 
       <Card title={<span style={{ fontSize: 15, fontWeight: 'bold' }}>Invoice Details</span>} className="enterprise-card" bodyStyle={{ padding: '20px' }}>
-        <Form form={filterForm} layout="vertical" onFinish={(v) => fetchData(v)}>
-          <div style={{ display: 'flex', gap: 20, width: '100%' }}>
-            <div style={{ flex: 1 }}>
+        <Form 
+          form={filterForm} 
+          layout="vertical" 
+          onFinish={(v) => {
+            const params = {
+              ...v,
+              from_date: v.from_date ? v.from_date.format('YYYY-MM-DD') : undefined,
+              to_date: v.to_date ? v.to_date.format('YYYY-MM-DD') : undefined,
+            };
+            fetchData(params);
+          }}
+        >
+          <div style={{ display: 'flex', gap: 20, width: '100%', flexWrap: 'wrap' }}>
+            <div style={{ flex: '1 1 200px', minWidth: '150px' }}>
               <Form.Item name="from_date" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Invoice From Date</span>}>
                 <DatePicker style={{ width: '100%', height: 35 }} placeholder="dd-mm-yyyy" format="DD-MM-YYYY" />
               </Form.Item>
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 200px', minWidth: '150px' }}>
               <Form.Item name="to_date" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Invoice To Date</span>}>
                 <DatePicker style={{ width: '100%', height: 35 }} placeholder="dd-mm-yyyy" format="DD-MM-YYYY" />
               </Form.Item>
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 200px', minWidth: '150px' }}>
               <Form.Item name="from_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>From Location</span>}>
                 <Select placeholder="All Locations" style={{ height: 35 }}>
                   {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 200px', minWidth: '150px' }}>
               <Form.Item name="to_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>To Location</span>}>
                 <Select placeholder="All Locations" style={{ height: 35 }}>
                   {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
             </div>
-            <div style={{ flex: 1.2 }}>
+            <div style={{ flex: '1.2 1 240px', minWidth: '180px' }}>
               <Form.Item label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Customer Code</span>}>
                 <div style={{ display: 'flex', gap: 5 }}>
                   <Form.Item name="customer_code" noStyle>
@@ -134,6 +144,7 @@ const PalletStatusView = () => {
           size="middle"
           pagination={{ pageSize: 10 }}
           style={{ marginTop: 10 }}
+          scroll={{ x: 1420 }}
           components={{
             header: {
               cell: (props) => (

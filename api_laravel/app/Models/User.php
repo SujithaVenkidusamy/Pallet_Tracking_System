@@ -18,7 +18,6 @@ class User extends Authenticatable
         'password',
         'role_id',
         'location_id',
-        'warehouse_id',
         'employee_code',
         'status',
         'created_by',
@@ -48,8 +47,5 @@ class User extends Authenticatable
         return $this->belongsTo(Location::class);
     }
 
-    public function warehouse()
-    {
-        return $this->belongsTo(Warehouse::class);
-    }
+
 }

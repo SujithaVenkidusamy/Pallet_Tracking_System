@@ -12,7 +12,7 @@ class VendorController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Vendor::with(['role', 'warehouse']);
+        $query = Vendor::with(['role', 'location']);
         
         if ($request->has('search') && !empty($request->search)) {
             $query->where(function($q) use ($request) {
@@ -30,7 +30,7 @@ class VendorController extends Controller
             'email' => 'required|email|unique:vendors',
             'password' => 'nullable|min:6',
             'role_id' => 'required|exists:roles,id',
-            'warehouse_id' => 'required|exists:warehouses,id',
+            'location_id' => 'required|exists:locations,id',
             'status' => 'required|in:0,1',
         ]);
         
@@ -49,7 +49,7 @@ class VendorController extends Controller
             'name' => 'required',
             'email' => 'required|email|unique:vendors,email,' . $id,
             'role_id' => 'required|exists:roles,id',
-            'warehouse_id' => 'required|exists:warehouses,id',
+            'location_id' => 'required|exists:locations,id',
             'status' => 'required|in:0,1',
         ]);
         

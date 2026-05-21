@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Select } from 'antd';
+import { Form, Input, Select, InputNumber } from 'antd';
 import MasterCRUD from '../../components/MasterCRUD';
 import api from '../../api/axios';
 
@@ -23,8 +23,14 @@ const ProductMaster = () => {
   const columns = [
     { title: 'Product Code', dataIndex: 'product_code', key: 'product_code' },
     { title: 'Product Name', dataIndex: 'product_name', key: 'product_name' },
-    { title: 'Pallet Name', dataIndex: 'pallet_name', key: 'pallet_name' },
     { title: 'Pallet Code', dataIndex: 'pallet_code', key: 'pallet_code' },
+    { title: 'Pallet Name', dataIndex: 'pallet_name', key: 'pallet_name' },
+    { 
+      title: 'Product per Pallet', 
+      dataIndex: 'product_per_pallet',
+      key: 'product_per_pallet',
+      render: (val) => val ?? '-'
+    },
   ];
 
   const formFields = (
@@ -43,6 +49,9 @@ const ProductMaster = () => {
             </Select.Option>
           ))}
         </Select>
+      </Form.Item>
+      <Form.Item name="product_per_pallet" label="Product per Pallet" rules={[{ type: 'number', min: 0, message: 'Must be a non-negative number' }]}>
+        <InputNumber placeholder="Enter count of product per pallet" style={{ width: '100%' }} />
       </Form.Item>
     </>
   );

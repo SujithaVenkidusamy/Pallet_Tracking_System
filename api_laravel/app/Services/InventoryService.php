@@ -64,13 +64,11 @@ class InventoryService
     {
         $query = Invoice::with(['pallet', 'product', 'fromLocation', 'toLocation']);
 
-        if (!empty($filters['from_date']) && !empty($filters['to_date'])) {
-            $query->where('inv_from_date', '>=', $filters['from_date'])
-                  ->where('inv_to_date', '<=', $filters['to_date']);
-        } elseif (!empty($filters['from_date'])) {
-            $query->where('inv_from_date', $filters['from_date']);
-        } elseif (!empty($filters['to_date'])) {
-            $query->where('inv_to_date', $filters['to_date']);
+        if (!empty($filters['from_date'])) {
+            $query->where('inv_from_date', '>=', $filters['from_date']);
+        }
+        if (!empty($filters['to_date'])) {
+            $query->where('inv_from_date', '<=', $filters['to_date']);
         }
         if (!empty($filters['from_location_id'])) {
             $query->where('from_location_id', $filters['from_location_id']);

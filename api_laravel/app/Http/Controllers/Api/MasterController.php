@@ -16,7 +16,6 @@ class MasterController extends Controller
             'success' => true,
             'data' => [
                 'locations' => Location::where('status', 1)->get(['id', 'location_name', 'location_code']),
-                'warehouses' => \App\Models\Warehouse::where('status', 1)->get(['id', 'warehouse_name']),
                 'pallets' => Pallet::where('status', 1)->get(['id', 'pallet_name', 'pallet_code']),
                 'roles' => Role::where('status', 1)->get(['id', 'role_name', 'role_code']),
             ]

@@ -6,11 +6,11 @@ import moment from 'moment';
 
 const { Title, Text } = Typography;
 
-const MasterCRUD = ({ 
-  title, 
-  endpoint, 
-  columns, 
-  formFields, 
+const MasterCRUD = ({
+  title,
+  endpoint,
+  columns,
+  formFields,
   searchPlaceholder = "Search...",
   idField = "id",
   hideSearch = false
@@ -133,7 +133,7 @@ const MasterCRUD = ({
   return (
     <Card bordered={false} className="master-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <Title level={4} style={{ margin: 0 }}>{title} Management</Title>
+        <Title level={4} style={{ margin: 0 }}>{title} Master</Title>
         <Space>
           {!hideSearch && (
             <Input
@@ -159,6 +159,7 @@ const MasterCRUD = ({
         loading={loading}
         onChange={handleTableChange}
         size="middle"
+        scroll={{ x: 'max-content' }}
       />
 
       <Modal
@@ -170,9 +171,9 @@ const MasterCRUD = ({
       >
         <Form form={form} layout="vertical" onFinish={onFinish}>
           {formFields}
-          <Form.Item 
-            name="status" 
-            label="Status" 
+          <Form.Item
+            name="status"
+            label="Status"
             valuePropName="checked"
             getValueProps={(value) => ({ checked: value === 1 })}
             normalize={(value) => (value ? 1 : 0)}

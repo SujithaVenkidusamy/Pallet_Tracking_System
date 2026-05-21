@@ -16,7 +16,7 @@ const Login = () => {
     try {
       const response = await login(values.email, values.password);
       message.success('Login successful');
-      
+
       const role = response.data?.user?.role?.role_code;
       if (role === 'VENDOR') {
         navigate('/receipt');
@@ -33,9 +33,13 @@ const Login = () => {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: '#f0f2f5' }}>
       <Card style={{ width: 400, borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.1)' }}>
-        <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <Title level={2}>Pallet Tracking</Title>
-          <Text type="secondary">Enterprise Logistics Management System</Text>
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <img 
+            src="/pricol_logo.png" 
+            alt="Pricol Logo" 
+            style={{ maxWidth: '200px', height: 'auto', marginBottom: 16 }} 
+          />
+          <Title level={3} style={{ margin: 0 }}>Pallet Tracking System</Title>
         </div>
 
         <Form name="login" onFinish={onFinish} layout="vertical" size="large">

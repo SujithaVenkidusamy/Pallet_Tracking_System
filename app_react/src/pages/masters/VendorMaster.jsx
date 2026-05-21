@@ -4,7 +4,7 @@ import MasterCRUD from '../../components/MasterCRUD';
 import api from '../../api/axios';
 
 const VendorMaster = () => {
-  const [dropdowns, setDropdowns] = useState({ warehouses: [], roles: [] });
+  const [dropdowns, setDropdowns] = useState({ locations: [], roles: [] });
 
   useEffect(() => {
     const fetchDropdowns = async () => {
@@ -12,7 +12,7 @@ const VendorMaster = () => {
         const response = await api.get('/masters/dropdowns');
         if (response.data) {
           setDropdowns({
-            warehouses: response.data.warehouses || [],
+            locations: response.data.locations || [],
             roles: response.data.roles || []
           });
         }
@@ -33,10 +33,10 @@ const VendorMaster = () => {
       render: (role) => role?.role_name || 'N/A'
     },
     { 
-      title: 'Location (Warehouse)', 
-      dataIndex: 'warehouse', 
-      key: 'warehouse',
-      render: (wh) => wh?.warehouse_name || 'N/A'
+      title: 'Location', 
+      dataIndex: 'location', 
+      key: 'location',
+      render: (loc) => loc?.location_name || 'N/A'
     },
   ];
 
@@ -59,10 +59,10 @@ const VendorMaster = () => {
             ))}
           </Select>
         </Form.Item>
-        <Form.Item name="warehouse_id" label="Location (Warehouse)" rules={[{ required: true }]} style={{ flex: 1 }}>
-          <Select placeholder="Select Warehouse Location">
-            {(dropdowns.warehouses || []).map(wh => (
-              <Select.Option key={wh.id} value={wh.id}>{wh.warehouse_name}</Select.Option>
+        <Form.Item name="location_id" label="Location" rules={[{ required: true }]} style={{ flex: 1 }}>
+          <Select placeholder="Select Location">
+            {(dropdowns.locations || []).map(loc => (
+              <Select.Option key={loc.id} value={loc.id}>{loc.location_name}</Select.Option>
             ))}
           </Select>
         </Form.Item>

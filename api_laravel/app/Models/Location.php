@@ -12,11 +12,6 @@ class Location extends Model
 
     protected $fillable = ['location_name', 'location_code', 'status', 'created_by', 'updated_by'];
 
-    public function warehouses()
-    {
-        return $this->hasMany(Warehouse::class);
-    }
-
     public function users()
     {
         return $this->hasMany(User::class);

@@ -15,6 +15,7 @@ import {
   InboxOutlined,
   BarChartOutlined,
   AppstoreOutlined,
+  AppstoreAddOutlined,
   MenuOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
@@ -43,17 +44,16 @@ const MainLayout = ({ children }) => {
   const showDesktopHeader = !isVendor;
 
   const menuItems = [
-    { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
+    { key: '/', icon: <AppstoreOutlined />, label: 'Dashboard' },
     { key: '/inventory', icon: <DatabaseOutlined />, label: 'Inventory Manager' },
     ...(isSuperAdmin ? [
       {
         key: 'masters',
-        icon: <AppstoreOutlined />,
+        icon: <AppstoreAddOutlined />,
         label: 'Masters',
         children: [
           { key: '/masters/pallets', icon: <BarcodeOutlined />, label: 'Pallet Master' },
           { key: '/masters/locations', icon: <EnvironmentOutlined />, label: 'Location Master' },
-          { key: '/masters/warehouses', icon: <BankOutlined />, label: 'Warehouse Master' },
           { key: '/masters/roles', icon: <SafetyCertificateOutlined />, label: 'Role Master' },
           { key: '/masters/users', icon: <TeamOutlined />, label: 'User Master' },
           { key: '/masters/vendors', icon: <TeamOutlined />, label: 'Vendor Master' },
@@ -81,10 +81,10 @@ const MainLayout = ({ children }) => {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       {showSidebar && (
-        <Sider 
-          trigger={null} 
-          collapsible 
-          collapsed={collapsed} 
+        <Sider
+          trigger={null}
+          collapsible
+          collapsed={collapsed}
           className="desktop-only"
           theme="dark"
           width={250}
@@ -102,7 +102,7 @@ const MainLayout = ({ children }) => {
           />
         </Sider>
       )}
-      
+
       <Layout>
         {showDesktopHeader && (
           <Header className="desktop-only" style={{ padding: '0 24px', background: colorBgContainer, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -117,7 +117,7 @@ const MainLayout = ({ children }) => {
                 Pallet Tracking System
               </span>
             </div>
-            
+
             <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
               <Dropdown menu={{ items: userMenuItems }}>
                 <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -134,18 +134,18 @@ const MainLayout = ({ children }) => {
 
         {isVendor && (
           <div className="mobile-header" style={{ position: 'fixed', width: '100%', top: 0, zIndex: 1000 }}>
-             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <MenuOutlined style={{ fontSize: 20 }} />
-                <span style={{ fontSize: 16, fontWeight: 600 }}>Inventory Management</span>
-             </div>
-             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                <Dropdown menu={{ items: userMenuItems }} trigger={['click']}>
-                  <UserOutlined style={{ fontSize: 22, cursor: 'pointer' }} />
-                </Dropdown>
-             </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <MenuOutlined style={{ fontSize: 20 }} />
+              <span style={{ fontSize: 16, fontWeight: 600 }}>Inventory Management</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <Dropdown menu={{ items: userMenuItems }} trigger={['click']}>
+                <UserOutlined style={{ fontSize: 22, cursor: 'pointer' }} />
+              </Dropdown>
+            </div>
           </div>
         )}
-        
+
         <Content className={isVendor ? "layout-content vendor-layout" : "layout-content"}>
           <div style={{ padding: isVendor ? 0 : 24, paddingTop: isVendor ? 56 : 24, paddingBottom: isVendor ? 70 : 24, minHeight: 360 }}>
             {children}

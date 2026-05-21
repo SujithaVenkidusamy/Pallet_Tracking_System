@@ -29,6 +29,7 @@ return new class extends Migration
             $table->string('pallet_name')->nullable(); // Mapped from pallet master
             $table->string('pallet_code')->nullable(); // Mapped from pallet master
             $table->tinyInteger('status')->default(1);
+            $table->integer('product_per_pallet')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();

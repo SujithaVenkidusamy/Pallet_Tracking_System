@@ -17,14 +17,14 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('password');
             $table->unsignedBigInteger('role_id')->nullable();
-            $table->unsignedBigInteger('warehouse_id')->nullable();
+            $table->unsignedBigInteger('location_id')->nullable();
             $table->string('employee_code')->nullable();
             $table->boolean('status')->default(1);
             $table->rememberToken();
             $table->timestamps();
 
             $table->foreign('role_id')->references('id')->on('roles')->onDelete('set null');
-            $table->foreign('warehouse_id')->references('id')->on('warehouses')->onDelete('set null');
+            $table->foreign('location_id')->references('id')->on('locations')->onDelete('set null');
         });
     }
 

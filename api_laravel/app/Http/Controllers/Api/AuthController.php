@@ -21,7 +21,7 @@ class AuthController extends Controller
         $user = User::with(['role', 'location'])->where('email', $request->email)->first();
         
         if (!$user) {
-            $user = Vendor::with(['role', 'warehouse'])->where('email', $request->email)->first();
+            $user = Vendor::with(['role', 'location'])->where('email', $request->email)->first();
         }
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
@@ -55,11 +55,7 @@ class AuthController extends Controller
     public function me(Request $request)
     {
         $user = $request->user();
-        if ($user instanceof Vendor) {
-            $user->load(['role', 'warehouse']);
-        } else {
-            $user->load(['role', 'location']);
-        }
+        $user->load(['role', 'location']);
         
         return response()->json([
             'success' => true,

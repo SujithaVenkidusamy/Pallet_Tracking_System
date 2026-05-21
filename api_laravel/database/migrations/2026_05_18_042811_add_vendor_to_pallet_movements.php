@@ -17,13 +17,11 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('pallet_movements', function (Blueprint $table) {
-            //
+            $table->dropForeign(['vendor_id']);
+            $table->dropColumn('vendor_id');
         });
     }
 };

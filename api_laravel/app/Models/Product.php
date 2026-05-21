@@ -18,6 +18,7 @@ class Product extends Model
         'pallet_name', 
         'pallet_code', 
         'status', 
+        'product_per_pallet',
         'created_by', 
         'updated_by'
     ];

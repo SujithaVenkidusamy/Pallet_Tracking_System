@@ -16,7 +16,7 @@ class Vendor extends Authenticatable
         'email',
         'password',
         'role_id',
-        'warehouse_id',
+        'location_id',
         'employee_code',
         'status',
     ];
@@ -31,8 +31,8 @@ class Vendor extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
-    public function warehouse()
+    public function location()
     {
-        return $this->belongsTo(Warehouse::class);
+        return $this->belongsTo(Location::class);
     }
 }

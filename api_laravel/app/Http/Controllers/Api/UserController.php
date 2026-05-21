@@ -11,9 +11,7 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::with(['role', 'location'])->whereHas('role', function($q) {
-            $q->where('role_code', '!=', 'VENDOR');
-        });
+        $query = User::with(['role', 'location', 'vendor']);
         if ($request->has('search') && !empty($request->search)) {
             $query->where(function($q) use ($request) {
                 $q->where('name', 'like', '%' . $request->search . '%')
@@ -31,25 +29,25 @@ class UserController extends Controller
             'password' => 'nullable|min:6',
             'role_id' => 'required|exists:roles,id',
             'location_id' => 'required|exists:locations,id',
+            'vendor_id' => 'nullable|exists:vendors,id',
             'status' => 'required|in:0,1',
         ]);
         
         $password = $request->password ?: 'password';
         $validated['password'] = Hash::make($password);
         $user = User::create($validated);
-        return response()->json(['success' => true, 'data' => $user]);
+        return response()->json(['success' => true, 'data' => $user->load(['role', 'location', 'vendor'])]);
     }
 
     public function update(Request $request, $id)
     {
-        $user = User::whereHas('role', function($q) {
-            $q->where('role_code', '!=', 'VENDOR');
-        })->findOrFail($id);
+        $user = User::findOrFail($id);
         $validated = $request->validate([
             'name' => 'required',
             'email' => 'required|email|unique:users,email,' . $id,
             'role_id' => 'required|exists:roles,id',
             'location_id' => 'required|exists:locations,id',
+            'vendor_id' => 'nullable|exists:vendors,id',
             'status' => 'required|in:0,1',
         ]);
         
@@ -58,15 +56,12 @@ class UserController extends Controller
         }
         
         $user->update($validated);
-        return response()->json(['success' => true, 'data' => $user]);
+        return response()->json(['success' => true, 'data' => $user->load(['role', 'location', 'vendor'])]);
     }
 
     public function destroy($id)
     {
-        $user = User::whereHas('role', function($q) {
-            $q->where('role_code', '!=', 'VENDOR');
-        })->findOrFail($id);
-        
+        $user = User::findOrFail($id);
         $user->delete();
         return response()->json(['success' => true, 'message' => 'User deleted']);
     }

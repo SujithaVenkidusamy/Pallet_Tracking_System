@@ -18,6 +18,10 @@ import RoleMaster from './pages/masters/RoleMaster';
 import UserMaster from './pages/masters/UserMaster';
 import VendorMaster from './pages/masters/VendorMaster';
 import ProductMaster from './pages/masters/ProductMaster';
+import LocationTypeMaster from './pages/masters/LocationTypeMaster';
+import PalletTypeMaster from './pages/masters/PalletTypeMaster';
+import PalletStockReport from './pages/PalletStockReport';
+import PalletTransactionReport from './pages/PalletTransactionReport';
 
 const ProtectedRoute = ({ children, rolesAllowed }) => {
   const { isAuthenticated, loading, user } = useAuth();
@@ -57,10 +61,14 @@ const App = () => {
             <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/inventory" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER']}><InventoryManager /></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER', 'VENDOR']}><ReportsPage /></ProtectedRoute>} />
+            <Route path="/reports/pallet-stock" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER', 'VENDOR']}><PalletStockReport /></ProtectedRoute>} />
+            <Route path="/reports/pallet-transactions" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER', 'VENDOR']}><PalletTransactionReport /></ProtectedRoute>} />
 
             {/* Super Admin Masters */}
             <Route path="/masters/pallets" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletMaster /></ProtectedRoute>} />
             <Route path="/masters/locations" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationMaster /></ProtectedRoute>} />
+            <Route path="/masters/location-types" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationTypeMaster /></ProtectedRoute>} />
+            <Route path="/masters/pallet-types" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletTypeMaster /></ProtectedRoute>} />
             <Route path="/masters/roles" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><RoleMaster /></ProtectedRoute>} />
             <Route path="/masters/users" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
             <Route path="/masters/vendors" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><VendorMaster /></ProtectedRoute>} />

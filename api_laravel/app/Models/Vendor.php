@@ -12,12 +12,14 @@ class Vendor extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
+        'vendor_code',
         'name',
+        'contact_person',
+        'mobile_no',
         'email',
         'password',
+        'address',
         'role_id',
-        'location_id',
-        'employee_code',
         'status',
     ];
 
@@ -31,8 +33,11 @@ class Vendor extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
-    public function location()
+    public function locations()
     {
-        return $this->belongsTo(Location::class);
+        return $this->belongsToMany(Location::class, 'vendor_locations')
+                    ->withPivot('status')
+                    ->withTimestamps();
     }
+
 }

@@ -10,10 +10,12 @@ class PalletController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Pallet::query();
+        $query = Pallet::with(['location', 'palletType']);
         if ($request->has('search')) {
-            $query->where('pallet_name', 'like', '%' . $request->search . '%')
+            $query->where(function($q) use ($request) {
+                $q->where('pallet_name', 'like', '%' . $request->search . '%')
                   ->orWhere('pallet_code', 'like', '%' . $request->search . '%');
+            });
         }
         return response()->json(['success' => true, 'data' => $query->paginate(15)]);
     }
@@ -23,11 +25,13 @@ class PalletController extends Controller
         $validated = $request->validate([
             'pallet_code' => 'required|unique:pallets',
             'pallet_name' => 'required',
+            'location_id' => 'nullable|exists:locations,id',
+            'pallet_type_id' => 'nullable|exists:pallet_types,id',
             'status' => 'required|in:0,1',
         ]);
         
         $pallet = Pallet::create($validated);
-        return response()->json(['success' => true, 'data' => $pallet]);
+        return response()->json(['success' => true, 'data' => $pallet->load(['location', 'palletType'])]);
     }
 
     public function update(Request $request, $id)
@@ -36,11 +40,13 @@ class PalletController extends Controller
         $validated = $request->validate([
             'pallet_code' => 'required|unique:pallets,pallet_code,' . $id,
             'pallet_name' => 'required',
+            'location_id' => 'nullable|exists:locations,id',
+            'pallet_type_id' => 'nullable|exists:pallet_types,id',
             'status' => 'required|in:0,1',
         ]);
         
         $pallet->update($validated);
-        return response()->json(['success' => true, 'data' => $pallet]);
+        return response()->json(['success' => true, 'data' => $pallet->load(['location', 'palletType'])]);
     }
 
     public function destroy($id)

@@ -9,9 +9,9 @@ class Invoice extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'invoice_no', 'inv_from_date', 'inv_to_date', 'plant', 
+        'invoice_no', 'invoice_date', 'plant', 
         'pallet_id', 'product_id', 'qty', 'customer_name', 
-        'from_location_id', 'to_location_id', 'status', 
+        'from_location_id', 'to_location_id', 'vendor_id', 'status', 
         'pallet_mode', 'remarks', 'sap_sync_at'
     ];
 
@@ -22,6 +22,11 @@ class Invoice extends Model
     public function product() {
         return $this->belongsTo(Product::class);
     }
+
+    public function vendor() {
+        return $this->belongsTo(Vendor::class);
+    }
+
 
     public function fromLocation() {
         return $this->belongsTo(Location::class, 'from_location_id');

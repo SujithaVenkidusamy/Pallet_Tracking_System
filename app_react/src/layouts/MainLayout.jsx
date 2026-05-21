@@ -20,7 +20,8 @@ import {
   SafetyCertificateOutlined,
   TeamOutlined,
   TagsOutlined,
-  BankOutlined
+  BankOutlined,
+  FileTextOutlined
 } from '@ant-design/icons';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -46,6 +47,15 @@ const MainLayout = ({ children }) => {
   const menuItems = [
     { key: '/', icon: <AppstoreOutlined />, label: 'Dashboard' },
     { key: '/inventory', icon: <DatabaseOutlined />, label: 'Inventory Manager' },
+    {
+      key: 'reports',
+      icon: <BarChartOutlined />,
+      label: 'Reports',
+      children: [
+        { key: '/reports/pallet-stock', icon: <DatabaseOutlined />, label: 'Stock Matrix' },
+        { key: '/reports/pallet-transactions', icon: <HistoryOutlined />, label: 'Transaction Ledger' },
+      ]
+    },
     ...(isSuperAdmin ? [
       {
         key: 'masters',
@@ -54,6 +64,8 @@ const MainLayout = ({ children }) => {
         children: [
           { key: '/masters/pallets', icon: <BarcodeOutlined />, label: 'Pallet Master' },
           { key: '/masters/locations', icon: <EnvironmentOutlined />, label: 'Location Master' },
+          { key: '/masters/location-types', icon: <BankOutlined />, label: 'Location Type Master' },
+          { key: '/masters/pallet-types', icon: <BarcodeOutlined />, label: 'Pallet Type Master' },
           { key: '/masters/roles', icon: <SafetyCertificateOutlined />, label: 'Role Master' },
           { key: '/masters/users', icon: <TeamOutlined />, label: 'User Master' },
           { key: '/masters/vendors', icon: <TeamOutlined />, label: 'Vendor Master' },
@@ -98,7 +110,7 @@ const MainLayout = ({ children }) => {
             selectedKeys={[location.pathname]}
             items={menuItems}
             onClick={({ key }) => navigate(key)}
-            defaultOpenKeys={['masters']}
+            defaultOpenKeys={['masters', 'reports']}
           />
         </Sider>
       )}
@@ -164,6 +176,7 @@ const MainLayout = ({ children }) => {
             <>
               <NavItem to="/" icon={<AppstoreOutlined style={{ fontSize: 20 }} />} label="Dashboard" />
               <NavItem to="/inventory" icon={<DatabaseOutlined style={{ fontSize: 20 }} />} label="Manager" />
+              <NavItem to="/reports/pallet-stock" icon={<BarChartOutlined style={{ fontSize: 20 }} />} label="Reports" />
             </>
           )}
         </div>

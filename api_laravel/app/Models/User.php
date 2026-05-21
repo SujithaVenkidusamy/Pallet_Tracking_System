@@ -18,6 +18,7 @@ class User extends Authenticatable
         'password',
         'role_id',
         'location_id',
+        'vendor_id',
         'employee_code',
         'status',
         'created_by',
@@ -45,6 +46,11 @@ class User extends Authenticatable
     public function location()
     {
         return $this->belongsTo(Location::class);
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
     }
 
 

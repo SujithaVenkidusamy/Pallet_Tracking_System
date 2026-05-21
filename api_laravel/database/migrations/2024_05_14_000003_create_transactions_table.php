@@ -21,8 +21,7 @@ return new class extends Migration
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
             $table->string('invoice_no')->unique();
-            $table->date('inv_from_date');
-            $table->date('inv_to_date');
+            $table->date('invoice_date');
             $table->string('plant');
             $table->foreignId('pallet_id')->constrained('pallets');
             $table->foreignId('product_id')->constrained('products');

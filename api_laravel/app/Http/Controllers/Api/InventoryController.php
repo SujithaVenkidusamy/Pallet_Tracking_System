@@ -18,7 +18,7 @@ class InventoryController extends Controller
     public function index(Request $request)
     {
         $filters = $request->only(['from_date', 'to_date', 'customer_code', 'from_location_id', 'to_location_id', 'pallet_code', 'status']);
-        $invoices = $this->inventoryService->getInvoiceList($filters);
+        $invoices = $this->inventoryService->getInvoiceList($filters, $request->user());
         
         return response()->json([
             'success' => true,

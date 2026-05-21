@@ -12,12 +12,26 @@ const InventoryManager = () => {
   const [updating, setUpdating] = useState(false);
   const [selectedRowKey, setSelectedRowKey] = useState(null);
   const [locations, setLocations] = useState([]);
+  const [vendors, setVendors] = useState([]);
   const [editingValues, setEditingValues] = useState({});
   const [filterForm] = Form.useForm();
 
+  const [scrollX, setScrollX] = useState(undefined);
+
   useEffect(() => {
     fetchData();
-    fetchLocations();
+    fetchDropdowns();
+
+    const handleResize = () => {
+      if (window.innerWidth < 1600) {
+        setScrollX(1500);
+      } else {
+        setScrollX(undefined);
+      }
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const fetchData = async (params = {}) => {
@@ -32,10 +46,13 @@ const InventoryManager = () => {
     }
   };
 
-  const fetchLocations = async () => {
+  const fetchDropdowns = async () => {
     try {
-      const response = await api.get('/locations');
-      setLocations(response.data.data || []);
+      const response = await api.get('/masters/dropdowns');
+      if (response.data) {
+        setLocations(response.data.locations || []);
+        setVendors(response.data.vendors || []);
+      }
     } catch (error) { }
   };
 
@@ -48,14 +65,12 @@ const InventoryManager = () => {
       setEditingValues({
         to_location_id: selectedItem.to_location_id,
         remarks: selectedItem.remarks || '',
-        status: selectedItem.status
+        status: 'IN-TRANSIT' // defaults to IN-TRANSIT on update
       });
     } else {
       setEditingValues({});
     }
   };
-
-
 
   const handleUpdate = async () => {
     if (!selectedRowKey) {
@@ -66,12 +81,12 @@ const InventoryManager = () => {
     setUpdating(true);
     try {
       await api.put(`/inventory/${selectedRowKey}`, editingValues);
-      message.success('Invoice details updated successfully');
+      message.success('Dispatch created successfully');
       setSelectedRowKey(null);
       setEditingValues({});
       fetchData();
     } catch (error) {
-      message.error(error.response?.data?.message || 'Failed to update details.');
+      message.error(error.response?.data?.message || 'Failed to dispatch pallet.');
     } finally {
       setUpdating(false);
     }
@@ -88,7 +103,7 @@ const InventoryManager = () => {
   };
 
   const commonColumns = [
-    { title: 'INVOICE DATE', dataIndex: 'inv_from_date', key: 'inv_from_date', width: 110, render: (date) => moment(date).format('DD-MM-YYYY') },
+    { title: 'INVOICE DATE', dataIndex: 'invoice_date', key: 'invoice_date', width: 110, render: (date) => moment(date).format('DD-MM-YYYY') },
     { title: 'PLANT', dataIndex: 'plant', key: 'plant', width: 70 },
     { title: 'PALLET CODE', dataIndex: ['pallet', 'pallet_code'], key: 'pallet_code', width: 110 },
     { title: 'DESCRIPTION', dataIndex: ['product', 'product_name'], key: 'product_name', width: 180 },
@@ -112,7 +127,9 @@ const InventoryManager = () => {
               size="small"
               style={{ width: '100%' }}
               value={editingValues.to_location_id}
-              onChange={(val) => handleInputChange('to_location_id', val)}
+              onChange={(val) => {
+                handleInputChange('to_location_id', val);
+              }}
               placeholder="Select Location"
               dropdownStyle={{ zIndex: 1000 }}
             >
@@ -123,6 +140,7 @@ const InventoryManager = () => {
         return text || '-';
       }
     },
+
     {
       title: 'STATUS',
       dataIndex: 'status',
@@ -159,10 +177,28 @@ const InventoryManager = () => {
 
   return (
     <div style={{ background: '#fcfcfc', padding: '15px 25px' }}>
+      <style>{`
+        .filter-grid-inv {
+          display: grid;
+          gap: 12px;
+          width: 100%;
+          margin-bottom: 15px;
+          align-items: end;
+        }
+        @media (min-width: 1000px) {
+          .filter-grid-inv {
+            grid-template-columns: repeat(5, 1fr);
+          }
+        }
+        @media (max-width: 999px) {
+          .filter-grid-inv {
+            grid-template-columns: repeat(3, 1fr);
+          }
+        }
+      `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Text strong style={{ fontSize: 18 }}>Inventory Manager</Text>
-          <Text type="secondary" style={{ fontSize: 10 }}></Text>
         </div>
         <Space size="middle">
           <Button icon={<ReloadOutlined />} onClick={() => {
@@ -194,33 +230,33 @@ const InventoryManager = () => {
             fetchData(params);
           }}
         >
-          <div style={{ display: 'flex', gap: 20, width: '100%', flexWrap: 'wrap' }}>
-            <div style={{ flex: '1 1 200px', minWidth: '150px' }}>
-              <Form.Item name="from_date" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Invoice From Date</span>}>
+          <div className="filter-grid-inv">
+            <div>
+              <Form.Item name="from_date" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Invoice From Date</span>} style={{ marginBottom: 0 }}>
                 <DatePicker style={{ width: '100%', height: 35 }} placeholder="dd-mm-yyyy" format="DD-MM-YYYY" />
               </Form.Item>
             </div>
-            <div style={{ flex: '1 1 200px', minWidth: '150px' }}>
-              <Form.Item name="to_date" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Invoice To Date</span>}>
+            <div>
+              <Form.Item name="to_date" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Invoice To Date</span>} style={{ marginBottom: 0 }}>
                 <DatePicker style={{ width: '100%', height: 35 }} placeholder="dd-mm-yyyy" format="DD-MM-YYYY" />
               </Form.Item>
             </div>
-            <div style={{ flex: '1 1 200px', minWidth: '150px' }}>
-              <Form.Item name="from_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>From Location</span>}>
+            <div>
+              <Form.Item name="from_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>From Location</span>} style={{ marginBottom: 0 }}>
                 <Select placeholder="All Locations" style={{ height: 35 }}>
                   {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
             </div>
-            <div style={{ flex: '1 1 200px', minWidth: '150px' }}>
-              <Form.Item name="to_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>To Location</span>}>
+            <div>
+              <Form.Item name="to_location_id" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>To Location</span>} style={{ marginBottom: 0 }}>
                 <Select placeholder="All Locations" style={{ height: 35 }}>
                   {locations.map(l => <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>)}
                 </Select>
               </Form.Item>
             </div>
-            <div style={{ flex: '1.2 1 240px', minWidth: '180px' }}>
-              <Form.Item label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Customer Code</span>}>
+            <div>
+              <Form.Item label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Customer Code</span>} style={{ marginBottom: 0 }}>
                 <div style={{ display: 'flex', gap: 5 }}>
                   <Form.Item name="customer_code" noStyle>
                     <Input placeholder="Enter code" style={{ height: 35, borderRadius: '2px' }} />
@@ -261,7 +297,7 @@ const InventoryManager = () => {
             loading={loading}
             size="middle"
             pagination={{ pageSize: 10 }}
-            scroll={{ x: 1440 }}
+            scroll={scrollX ? { x: scrollX } : undefined}
             components={{
               header: {
                 cell: (props) => (
@@ -275,7 +311,7 @@ const InventoryManager = () => {
               Cancel
             </Button>
             <Button type="primary" onClick={handleUpdate} loading={updating} icon={<SyncOutlined spin={updating} />} style={{ background: '#000', border: 'none', borderRadius: '2px', height: 32, padding: '0 20px', fontSize: '13px', fontWeight: 'bold', color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }} disabled={!selectedRowKey}>
-              Update List
+              Create Dispatch
             </Button>
           </div>
         </div>

@@ -12,8 +12,7 @@ class MockSAPService
         return [
             [
                 'invoice_no' => 'INV-001',
-                'inv_from_date' => '2024-05-01',
-                'inv_to_date' => '2024-05-10',
+                'invoice_date' => '2024-05-01',
                 'plant' => 'P-01',
                 'pallet_code' => 'PALLET-1',
                 'product_code' => 'PROD-001',
@@ -28,8 +27,7 @@ class MockSAPService
             ],
             [
                 'invoice_no' => 'INV-002',
-                'inv_from_date' => '2024-05-02',
-                'inv_to_date' => '2024-05-12',
+                'invoice_date' => '2024-05-02',
                 'plant' => 'P-02',
                 'pallet_code' => 'PALLET-2',
                 'product_code' => 'PROD-002',

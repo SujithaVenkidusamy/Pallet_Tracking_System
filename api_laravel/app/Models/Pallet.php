@@ -10,10 +10,29 @@ class Pallet extends Model
 {
     use SoftDeletes, Auditable;
 
-    protected $fillable = ['pallet_code', 'pallet_name', 'status', 'created_by', 'updated_by'];
+    protected $fillable = [
+        'pallet_code', 
+        'pallet_name', 
+        'location_id',
+        'pallet_type_id',
+        'status', 
+        'created_by', 
+        'updated_by'
+    ];
 
     public function products()
     {
         return $this->hasMany(Product::class);
     }
+
+    public function location()
+    {
+        return $this->belongsTo(Location::class);
+    }
+
+    public function palletType()
+    {
+        return $this->belongsTo(PalletType::class);
+    }
 }
+

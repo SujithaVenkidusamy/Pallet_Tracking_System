@@ -25,7 +25,6 @@ const MobileReceipt = () => {
   const fetchPending = async (filters = {}) => {
     setLoading(true);
     try {
-      // For mobile receipt, we primarily show IN-TRANSIT items
       const response = await api.get('/inventory', { params: { ...filters, status: 'IN-TRANSIT' } });
       setData(response.data.data || []);
     } catch (error) {
@@ -47,7 +46,7 @@ const MobileReceipt = () => {
       message.success('Item acknowledged successfully');
       fetchPending();
     } catch (error) {
-      message.error('Acknowledgement failed');
+      message.error(error.response?.data?.message || 'Acknowledgement failed');
     }
   };
 
@@ -66,7 +65,7 @@ const MobileReceipt = () => {
       <div className="mobile-content">
         <div style={{ marginBottom: 16 }}>
           <Text style={{ fontSize: 13, color: '#8c8c8c' }}>Good morning,</Text>
-          <Title level={1} style={{ margin: '2px 0 20px 0', fontSize: 32, fontWeight: 700 }}>Welcome, User</Title>
+          <Title level={1} style={{ margin: '2px 0 20px 0', fontSize: 32, fontWeight: 700 }}>Welcome, Vendor</Title>
           
           <Text strong style={{ fontSize: 18, color: '#000', display: 'block', marginBottom: 4 }}>Pending Acknowledgments</Text>
           <Text style={{ fontSize: 13, color: '#8c8c8c' }}>Enter received quantities for incoming materials.</Text>
@@ -89,10 +88,10 @@ const MobileReceipt = () => {
               </Form.Item>
             </div>
             <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-              <Form.Item name="from_date" label={<span className="mobile-label">INV FROM DATE</span>} style={{ flex: 1, marginBottom: 0 }}>
+              <Form.Item name="from_date" label={<span className="mobile-label">FROM DATE</span>} style={{ flex: 1, marginBottom: 0 }}>
                 <DatePicker style={{ width: '100%', height: 42, borderRadius: 4 }} placeholder="dd-mm-yyyy" format="DD-MM-YYYY" />
               </Form.Item>
-              <Form.Item name="to_date" label={<span className="mobile-label">INV TO DATE</span>} style={{ flex: 1, marginBottom: 0 }}>
+              <Form.Item name="to_date" label={<span className="mobile-label">TO DATE</span>} style={{ flex: 1, marginBottom: 0 }}>
                 <DatePicker style={{ width: '100%', height: 42, borderRadius: 4 }} placeholder="dd-mm-yyyy" format="DD-MM-YYYY" />
               </Form.Item>
             </div>
@@ -112,8 +111,7 @@ const MobileReceipt = () => {
                <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
                  <InboxOutlined style={{ fontSize: 24, color: '#000', marginTop: 2 }} />
                  <div>
-                    <Text strong style={{ fontSize: 15, color: '#000', display: 'block' }}>Inv From Date : {moment(item.inv_from_date).format('DD-MM-YYYY')}</Text>
-                    <Text strong style={{ fontSize: 15, color: '#000', display: 'block' }}>Inv To Date : {moment(item.inv_to_date).format('DD-MM-YYYY')}</Text>
+                    <Text strong style={{ fontSize: 15, color: '#000', display: 'block' }}>Invoice Date : {moment(item.invoice_date).format('DD-MM-YYYY')}</Text>
                  </div>
                </div>
             </div>

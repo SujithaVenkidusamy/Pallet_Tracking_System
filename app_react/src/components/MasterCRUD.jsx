@@ -13,7 +13,8 @@ const MasterCRUD = ({
   formFields,
   searchPlaceholder = "Search...",
   idField = "id",
-  hideSearch = false
+  hideSearch = false,
+  beforeEdit = null
 }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -62,7 +63,8 @@ const MasterCRUD = ({
   const showModal = (record = null) => {
     if (record) {
       setEditingId(record[idField]);
-      form.setFieldsValue(record);
+      const transformedRecord = beforeEdit ? beforeEdit(record) : record;
+      form.setFieldsValue(transformedRecord);
     } else {
       setEditingId(null);
       form.resetFields();
@@ -70,6 +72,7 @@ const MasterCRUD = ({
     }
     setIsModalOpen(true);
   };
+
 
   const handleCancel = () => {
     setIsModalOpen(false);

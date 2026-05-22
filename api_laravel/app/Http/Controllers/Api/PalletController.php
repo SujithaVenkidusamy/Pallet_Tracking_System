@@ -54,4 +54,10 @@ class PalletController extends Controller
         Pallet::findOrFail($id)->delete();
         return response()->json(['success' => true, 'message' => 'Pallet deleted']);
     }
+
+    public function show($id)
+    {
+        $pallet = Pallet::with(['location', 'palletType'])->findOrFail($id);
+        return response()->json(['success' => true, 'data' => $pallet]);
+    }
 }

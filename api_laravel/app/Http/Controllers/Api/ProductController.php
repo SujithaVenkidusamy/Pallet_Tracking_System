@@ -65,4 +65,10 @@ class ProductController extends Controller
         Product::findOrFail($id)->delete();
         return response()->json(['success' => true, 'message' => 'Product deleted']);
     }
+
+    public function show($id)
+    {
+        $product = Product::with('pallet')->findOrFail($id);
+        return response()->json(['success' => true, 'data' => $product]);
+    }
 }

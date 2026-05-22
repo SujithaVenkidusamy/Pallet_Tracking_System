@@ -45,4 +45,10 @@ class LocationTypeController extends Controller
         LocationType::findOrFail($id)->delete();
         return response()->json(['success' => true, 'message' => 'Location Type deleted']);
     }
+
+    public function show($id)
+    {
+        $locationType = LocationType::findOrFail($id);
+        return response()->json(['success' => true, 'data' => $locationType]);
+    }
 }

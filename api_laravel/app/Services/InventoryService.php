@@ -118,6 +118,11 @@ class InventoryService
         return DB::transaction(function () use ($invoiceId, $data, $authUser) {
             $invoice = Invoice::findOrFail($invoiceId);
             $oldStatus = $invoice->status;
+
+            if ($oldStatus === 'DELIVERED') {
+                throw new \Exception("Delivered invoices cannot be modified.");
+            }
+
             $newStatus = $data['status'] ?? $invoice->status;
 
             if ($newStatus === 'IN-TRANSIT') {
@@ -210,7 +215,7 @@ class InventoryService
                 ]);
 
                 // Update Stocks
-                // 1. Source Location: reduce in-transit
+                // 1. Source Location: reduce in-transit and restore unacknowledged quantity
                 $sourceStock = PalletStock::where('pallet_id', $transaction->pallet_id)
                     ->where('location_id', $transaction->source_location_id)
                     ->whereNull('vendor_id')
@@ -218,9 +223,13 @@ class InventoryService
 
                 if ($sourceStock) {
                     $sourceStock->decrement('in_transit', $transaction->dispatch_qty);
+                    $unacknowledgedQty = $transaction->dispatch_qty - $receivedQty;
+                    if ($unacknowledgedQty > 0) {
+                        $sourceStock->increment('curr_stock', $unacknowledgedQty);
+                    }
                 }
 
-                // 2. Destination Location: increase current stock & defective stock
+                // 2. Destination Location: increase current stock
                 $pallet = Pallet::findOrFail($transaction->pallet_id);
                 $destStock = PalletStock::firstOrNew([
                     'pallet_id' => $transaction->pallet_id,
@@ -234,7 +243,6 @@ class InventoryService
                 }
 
                 $destStock->curr_stock += $receivedQty;
-                $destStock->defective += $defectiveQty;
                 $destStock->save();
 
                 // Update Invoice

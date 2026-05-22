@@ -108,4 +108,10 @@ class VendorController extends Controller
         
         return response()->json(['success' => true, 'message' => 'Vendor deleted']);
     }
+
+    public function show($id)
+    {
+        $vendor = Vendor::with(['role', 'locations'])->findOrFail($id);
+        return response()->json(['success' => true, 'data' => $vendor]);
+    }
 }

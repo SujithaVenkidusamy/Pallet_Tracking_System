@@ -20,6 +20,7 @@ import VendorMaster from './pages/masters/VendorMaster';
 import ProductMaster from './pages/masters/ProductMaster';
 import LocationTypeMaster from './pages/masters/LocationTypeMaster';
 import PalletTypeMaster from './pages/masters/PalletTypeMaster';
+import PalletStockMaster from './pages/masters/PalletStockMaster';
 import PalletStockReport from './pages/PalletStockReport';
 import PalletTransactionReport from './pages/PalletTransactionReport';
 
@@ -66,13 +67,40 @@ const App = () => {
 
             {/* Super Admin Masters */}
             <Route path="/masters/pallets" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletMaster /></ProtectedRoute>} />
+            <Route path="/masters/pallets/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletMaster /></ProtectedRoute>} />
+            <Route path="/masters/pallets/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletMaster /></ProtectedRoute>} />
+
+            <Route path="/masters/pallet-stocks" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletStockMaster /></ProtectedRoute>} />
+            <Route path="/masters/pallet-stocks/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletStockMaster /></ProtectedRoute>} />
+            <Route path="/masters/pallet-stocks/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletStockMaster /></ProtectedRoute>} />
+
             <Route path="/masters/locations" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationMaster /></ProtectedRoute>} />
+            <Route path="/masters/locations/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationMaster /></ProtectedRoute>} />
+            <Route path="/masters/locations/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationMaster /></ProtectedRoute>} />
+
             <Route path="/masters/location-types" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationTypeMaster /></ProtectedRoute>} />
+            <Route path="/masters/location-types/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationTypeMaster /></ProtectedRoute>} />
+            <Route path="/masters/location-types/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><LocationTypeMaster /></ProtectedRoute>} />
+
             <Route path="/masters/pallet-types" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletTypeMaster /></ProtectedRoute>} />
+            <Route path="/masters/pallet-types/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletTypeMaster /></ProtectedRoute>} />
+            <Route path="/masters/pallet-types/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><PalletTypeMaster /></ProtectedRoute>} />
+
             <Route path="/masters/roles" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><RoleMaster /></ProtectedRoute>} />
+            <Route path="/masters/roles/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><RoleMaster /></ProtectedRoute>} />
+            <Route path="/masters/roles/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><RoleMaster /></ProtectedRoute>} />
+
             <Route path="/masters/users" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
+            <Route path="/masters/users/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
+            <Route path="/masters/users/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
+
             <Route path="/masters/vendors" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><VendorMaster /></ProtectedRoute>} />
+            <Route path="/masters/vendors/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><VendorMaster /></ProtectedRoute>} />
+            <Route path="/masters/vendors/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><VendorMaster /></ProtectedRoute>} />
+
             <Route path="/masters/products" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><ProductMaster /></ProtectedRoute>} />
+            <Route path="/masters/products/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><ProductMaster /></ProtectedRoute>} />
+            <Route path="/masters/products/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><ProductMaster /></ProtectedRoute>} />
 
             {/* Vendor Mobile Routes */}
             <Route path="/receipt" element={<ProtectedRoute rolesAllowed={['VENDOR']}><MobileReceipt /></ProtectedRoute>} />

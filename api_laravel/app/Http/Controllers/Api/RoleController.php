@@ -50,4 +50,10 @@ class RoleController extends Controller
         Role::findOrFail($id)->delete();
         return response()->json(['success' => true, 'message' => 'Role deleted']);
     }
+
+    public function show($id)
+    {
+        $role = Role::findOrFail($id);
+        return response()->json(['success' => true, 'data' => $role]);
+    }
 }

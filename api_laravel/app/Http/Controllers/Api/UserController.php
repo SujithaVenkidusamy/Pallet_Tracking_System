@@ -65,4 +65,10 @@ class UserController extends Controller
         $user->delete();
         return response()->json(['success' => true, 'message' => 'User deleted']);
     }
+
+    public function show($id)
+    {
+        $user = User::with(['role', 'location', 'vendor'])->findOrFail($id);
+        return response()->json(['success' => true, 'data' => $user]);
+    }
 }

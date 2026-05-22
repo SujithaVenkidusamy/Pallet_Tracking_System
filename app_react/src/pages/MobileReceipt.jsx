@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Form, Input, Select, DatePicker, Button, Typography, message } from 'antd';
-import { 
-  CheckCircleOutlined, 
-  BellOutlined, 
+import { Card, Form, Input, Select, DatePicker, Button, Typography, message, Modal } from 'antd';
+import {
+  CheckCircleOutlined,
+  BellOutlined,
   UserOutlined,
-  InboxOutlined
+  InboxOutlined,
+  ExclamationCircleOutlined
 } from '@ant-design/icons';
 import api from '../api/axios';
 import moment from 'moment';
@@ -37,17 +38,41 @@ const MobileReceipt = () => {
     try {
       const response = await api.get('/locations');
       setLocations(response.data.data || []);
-    } catch (error) {}
+    } catch (error) { }
   };
 
-  const handleAcknowledge = async (id, values) => {
-    try {
-      await api.put(`/inventory/${id}`, { ...values, status: 'DELIVERED' });
-      message.success('Item acknowledged successfully');
-      fetchPending();
-    } catch (error) {
-      message.error(error.response?.data?.message || 'Acknowledgement failed');
-    }
+  const handleAcknowledge = (id, values) => {
+    Modal.confirm({
+      centered: true,
+      title: 'Confirm Acknowledgment',
+      icon: <ExclamationCircleOutlined style={{ color: '#faad14' }} />,
+      content: `Are you sure you want to acknowledge receipt of ${values.received_qty} pallets?`,
+      okText: 'Confirm',
+      cancelText: 'Cancel',
+      okButtonProps: {
+        style: {
+          background: '#000000',
+          borderColor: '#000000',
+          color: '#ffffff',
+          borderRadius: '4px',
+          fontWeight: '600'
+        }
+      },
+      cancelButtonProps: {
+        style: {
+          borderRadius: '4px'
+        }
+      },
+      onOk: async () => {
+        try {
+          await api.put(`/inventory/${id}`, { ...values, status: 'DELIVERED' });
+          message.success('Item acknowledged successfully');
+          fetchPending();
+        } catch (error) {
+          message.error(error.response?.data?.message || 'Acknowledgement failed');
+        }
+      }
+    });
   };
 
   const onFilterChange = () => {
@@ -66,7 +91,7 @@ const MobileReceipt = () => {
         <div style={{ marginBottom: 16 }}>
           <Text style={{ fontSize: 13, color: '#8c8c8c' }}>Good morning,</Text>
           <Title level={1} style={{ margin: '2px 0 20px 0', fontSize: 32, fontWeight: 700 }}>Welcome, Vendor</Title>
-          
+
           <Text strong style={{ fontSize: 18, color: '#000', display: 'block', marginBottom: 4 }}>Pending Acknowledgments</Text>
           <Text style={{ fontSize: 13, color: '#8c8c8c' }}>Enter received quantities for incoming materials.</Text>
         </div>
@@ -108,12 +133,12 @@ const MobileReceipt = () => {
         ) : data.map(item => (
           <Card key={item.id} bodyStyle={{ padding: 0 }} style={{ marginBottom: 20, borderRadius: 12, border: '1px solid #f0f0f0', overflow: 'hidden' }}>
             <div style={{ padding: '20px' }}>
-               <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                 <InboxOutlined style={{ fontSize: 24, color: '#000', marginTop: 2 }} />
-                 <div>
-                    <Text strong style={{ fontSize: 15, color: '#000', display: 'block' }}>Invoice Date : {moment(item.invoice_date).format('DD-MM-YYYY')}</Text>
-                 </div>
-               </div>
+              <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+                <InboxOutlined style={{ fontSize: 24, color: '#000', marginTop: 2 }} />
+                <div>
+                  <Text strong style={{ fontSize: 15, color: '#000', display: 'block' }}>Invoice Date : {moment(item.invoice_date).format('DD-MM-YYYY')}</Text>
+                </div>
+              </div>
             </div>
 
             <div className="gray-card-box" style={{ margin: '0 20px 20px 20px', display: 'flex', justifyContent: 'space-between' }}>

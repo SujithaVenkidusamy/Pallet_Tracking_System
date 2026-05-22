@@ -33,6 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('products', ProductController::class);
     Route::apiResource('location-types', LocationTypeController::class);
     Route::apiResource('pallet-types', PalletTypeController::class);
+    Route::apiResource('pallet-stocks', PalletStockController::class);
     
     // Inventory / Pallet Tracking
     Route::get('/inventory', [InventoryController::class, 'index']);

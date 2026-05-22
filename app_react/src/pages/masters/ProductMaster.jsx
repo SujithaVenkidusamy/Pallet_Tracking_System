@@ -41,11 +41,11 @@ const ProductMaster = () => {
       <Form.Item name="product_name" label="Product Name" rules={[{ required: true }]}>
         <Input placeholder="Enter product name" />
       </Form.Item>
-      <Form.Item name="pallet_id" label="Pallet Name" rules={[{ required: true }]}>
+      <Form.Item name="pallet_id" label="Pallet" rules={[{ required: true }]}>
         <Select placeholder="Select Pallet (Maps code automatically)">
           {(pallets || []).map(p => (
             <Select.Option key={p.id} value={p.id}>
-              {p.pallet_name} ({p.pallet_code})
+              {p.pallet_code}
             </Select.Option>
           ))}
         </Select>

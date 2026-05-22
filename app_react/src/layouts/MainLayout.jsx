@@ -63,13 +63,21 @@ const MainLayout = ({ children }) => {
         label: 'Masters',
         children: [
           { key: '/masters/pallets', icon: <BarcodeOutlined />, label: 'Pallet Master' },
+          { key: '/masters/pallet-stocks', icon: <DatabaseOutlined />, label: 'Pallet Stock Master' },
           { key: '/masters/locations', icon: <EnvironmentOutlined />, label: 'Location Master' },
           { key: '/masters/location-types', icon: <BankOutlined />, label: 'Location Type Master' },
           { key: '/masters/pallet-types', icon: <BarcodeOutlined />, label: 'Pallet Type Master' },
+          { key: '/masters/products', icon: <TagsOutlined />, label: 'Product Master' },
+        ]
+      },
+      {
+        key: 'administration',
+        icon: <SafetyCertificateOutlined />,
+        label: 'Administration',
+        children: [
           { key: '/masters/roles', icon: <SafetyCertificateOutlined />, label: 'Role Master' },
           { key: '/masters/users', icon: <TeamOutlined />, label: 'User Master' },
           { key: '/masters/vendors', icon: <TeamOutlined />, label: 'Vendor Master' },
-          { key: '/masters/products', icon: <TagsOutlined />, label: 'Product Master' },
         ]
       }
     ] : []),
@@ -110,7 +118,7 @@ const MainLayout = ({ children }) => {
             selectedKeys={[location.pathname]}
             items={menuItems}
             onClick={({ key }) => navigate(key)}
-            defaultOpenKeys={['masters', 'reports']}
+            defaultOpenKeys={['masters', 'reports', 'administration']}
           />
         </Sider>
       )}

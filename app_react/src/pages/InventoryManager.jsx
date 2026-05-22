@@ -290,6 +290,10 @@ const InventoryManager = () => {
               onChange: onSelectChange,
               hideSelectAll: true,
               columnTitle: 'SELECT',
+              getCheckboxProps: (record) => ({
+                disabled: record.status === 'DELIVERED',
+                name: record.invoice_no,
+              }),
             }}
             columns={managementColumns}
             dataSource={data}
@@ -311,7 +315,7 @@ const InventoryManager = () => {
               Cancel
             </Button>
             <Button type="primary" onClick={handleUpdate} loading={updating} icon={<SyncOutlined spin={updating} />} style={{ background: '#000', border: 'none', borderRadius: '2px', height: 32, padding: '0 20px', fontSize: '13px', fontWeight: 'bold', color: '#fff', display: 'flex', alignItems: 'center', gap: 8 }} disabled={!selectedRowKey}>
-              Create Dispatch
+              Update
             </Button>
           </div>
         </div>

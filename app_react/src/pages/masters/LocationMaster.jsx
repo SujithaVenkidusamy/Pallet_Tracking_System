@@ -10,9 +10,9 @@ const LocationMaster = () => {
     const fetchDropdowns = async () => {
       try {
         const response = await api.get('/masters/dropdowns');
-        if (response.data && response.data.data) {
+        if (response.data) {
           setDropdowns({
-            location_types: response.data.data.location_types || []
+            location_types: response.data.location_types || []
           });
         }
       } catch (error) {

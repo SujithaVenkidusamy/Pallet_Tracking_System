@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
         PalletStock::truncate();
         Invoice::truncate();
         PalletMovement::truncate();
+        DB::table('pallet_transactions')->truncate();
         DB::table('vendor_locations')->truncate();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
@@ -243,12 +244,13 @@ class DatabaseSeeder extends Seeder
         // 8. Vendors (Linked to multiple locations using pivot)
         $v1 = Vendor::create([
             'vendor_code' => 'VEND-001',
-            'name' => 'ABC Logistics Vendor',
+            'name' => 'ABC Logistics Vendor User',
             'contact_person' => 'John Doe',
             'mobile_no' => '9876543210',
-            'email' => 'vendor1@logistics.com',
+            'email' => 'vendoruser1@logistics.com',
             'password' => Hash::make('password'),
             'role_id' => $vendorRole->id,
+            'employee_code' => 'EMP-VEND-001',
             'address' => '123 Logistics St, Coimbatore',
             'status' => 1
         ]);
@@ -286,71 +288,188 @@ class DatabaseSeeder extends Seeder
             ['vendor_id' => $v3->id, 'location_id' => $wh3->id, 'status' => 1, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
-        // Link User to Vendor for Vendor-login user representation
-        User::create([
-            'name' => 'ABC Logistics Vendor User',
-            'email' => 'vendoruser1@logistics.com',
-            'password' => Hash::make('password'),
-            'role_id' => $vendorRole->id,
-            'location_id' => $wh1->id,
-            'vendor_id' => $v1->id,
-            'employee_code' => 'EMP-VEND-001',
-            'status' => 1
-        ]);
 
-        // 9. Invoices
+        // 9. Invoices & Pallet Movements & Transactions
+        
+        // Scenario 1: Invoice imported from SAP, NOT yet dispatched.
+        // It has to_location_id = null and vendor_id = null.
+        // Coimbatore Hub (loc1) has 100 current stock of PLT-1001. Dispatched qty will be 20.
         $inv1 = Invoice::create([
             'invoice_no' => 'INV-2026-0001',
-            'invoice_date' => now()->subDays(5)->toDateString(),
+            'invoice_date' => now()->subDays(1)->toDateString(),
             'plant' => 'CBE-HQ',
             'pallet_id' => $p1->id,
             'product_id' => Product::where('product_code', 'PRD-A01')->first()->id,
-            'qty' => 50,
-            'customer_name' => 'Tata Motors',
+            'qty' => 20,
+            'customer_name' => 'Tata Motors Ltd',
             'from_location_id' => $loc1->id,
             'to_location_id' => null,
             'status' => 'IN-TRANSIT',
             'pallet_mode' => 'OUTWARD',
-            'remarks' => 'Dispatched from CBE Hub to Vendor',
-            'sap_sync_at' => now()
+            'remarks' => 'Imported from SAP. Ready to dispatch.',
+            'sap_sync_at' => now()->subDays(1)
         ]);
 
         PalletMovement::create([
             'invoice_id' => $inv1->id,
             'from_status' => 'CREATED',
-            'to_status' => 'IN-TRANSIT',
+            'to_status' => 'CREATED',
             'location_id' => $loc1->id,
             'user_id' => User::where('email', 'admin@pallet.com')->first()->id,
-            'remarks' => 'Initial dispatch scan'
+            'remarks' => 'Invoice synced from SAP.'
         ]);
 
-        // Also track this seed dispatch in pallet_transactions and adjust stock
-        // Sent 50 from CBE Hub to CBE Main Storage (wh1)
-        $inv1->update([
-            'to_location_id' => $wh1->id,
+        // Scenario 2: Invoice already dispatched from Chennai Plant (loc2) to Chennai Vendor Depot (wh2) mapping to Vendor 1 (v1).
+        // It has been acknowledged as delivered with 35 good and 5 defective.
+        // Chennai Plant initially had 150 stock of PLT-1002, now 110 current and 0 in_transit.
+        $inv2 = Invoice::create([
+            'invoice_no' => 'INV-2026-0002',
+            'invoice_date' => now()->subDays(2)->toDateString(),
+            'plant' => 'MAA-PL1',
+            'pallet_id' => $p2->id,
+            'product_id' => Product::where('product_code', 'PRD-B02')->first()->id,
+            'qty' => 40,
+            'customer_name' => 'TVS Motors',
+            'from_location_id' => $loc2->id,
+            'to_location_id' => $wh2->id,
             'vendor_id' => $v1->id,
+            'status' => 'DELIVERED',
+            'pallet_mode' => 'OUTWARD',
+            'remarks' => 'Received at depot. 35 good, 5 damaged.',
+            'sap_sync_at' => now()->subDays(2)
         ]);
 
-        $p1_stock = PalletStock::where('pallet_id', $p1->id)->where('location_id', $loc1->id)->whereNull('vendor_id')->first();
-        if ($p1_stock) {
-            $p1_stock->update([
-                'curr_stock' => 50,
-                'in_transit' => 50
+        PalletMovement::create([
+            'invoice_id' => $inv2->id,
+            'from_status' => 'CREATED',
+            'to_status' => 'IN-TRANSIT',
+            'location_id' => $loc2->id,
+            'user_id' => User::where('email', 'chennai.admin@pallet.com')->first()->id,
+            'remarks' => 'Pallet dispatch scan at Plant.'
+        ]);
+
+        PalletMovement::create([
+            'invoice_id' => $inv2->id,
+            'from_status' => 'IN-TRANSIT',
+            'to_status' => 'DELIVERED',
+            'location_id' => $wh2->id,
+            'vendor_id' => $v1->id,
+            'remarks' => 'Received at depot. 35 good, 5 damaged.'
+        ]);
+
+        $p2_stock = PalletStock::where('pallet_id', $p2->id)->where('location_id', $loc2->id)->whereNull('vendor_id')->first();
+        if ($p2_stock) {
+            $p2_stock->update([
+                'curr_stock' => 115,
+                'in_transit' => 0
             ]);
         }
 
-        \App\Models\PalletTransaction::create([
-            'transaction_no' => 'TXN-20260521-0001',
-            'invoice_id' => $inv1->id,
-            'source_location_id' => $loc1->id,
-            'destination_location_id' => $wh1->id,
+        // Add stocks to destination (Vendor 1 at Chennai Vendor Depot)
+        PalletStock::create([
+            'pallet_id' => $p2->id,
+            'pallet_code' => $p2->pallet_code,
+            'pallet_name' => $p2->pallet_name,
+            'location_id' => $wh2->id,
             'vendor_id' => $v1->id,
-            'pallet_id' => $p1->id,
-            'pallet_code' => $p1->pallet_code,
+            'curr_stock' => 35,
+            'in_transit' => 0,
+            'defective' => 0
+        ]);
+
+        \App\Models\PalletTransaction::create([
+            'transaction_no' => 'TXN-20260520-0001',
+            'invoice_id' => $inv2->id,
+            'source_location_id' => $loc2->id,
+            'destination_location_id' => $wh2->id,
+            'vendor_id' => $v1->id,
+            'pallet_id' => $p2->id,
+            'pallet_code' => $p2->pallet_code,
+            'dispatch_qty' => 40,
+            'acknowledged_qty' => 35,
+            'defective_qty' => 5,
+            'status' => 'DELIVERED',
+            'dispatch_remarks' => 'Dispatched from Chennai Plant to ABC Logistics Vendor Depot.',
+            'dispatch_at' => now()->subDays(2),
+            'acknowledgement_remarks' => 'Received at depot. 35 good, 5 damaged.',
+            'acknowledged_at' => now()->subDays(1),
+        ]);
+
+        // Scenario 3: Completed Delivery from Bangalore Plant (loc3) to Bangalore Transit WH (wh3) mapped to Vendor 3 (v3).
+        // Dispatched 50, Received 47, Defective 3.
+        // Bangalore Plant (loc3) initially had 200, now has 150 current stock.
+        // Bangalore Transit WH (wh3) for Vendor 3 has 47 current stock and 3 defective stock.
+        $inv3 = Invoice::create([
+            'invoice_no' => 'INV-2026-0003',
+            'invoice_date' => now()->subDays(3)->toDateString(),
+            'plant' => 'BLR-PL2',
+            'pallet_id' => $p3->id,
+            'product_id' => Product::where('product_code', 'PRD-A01')->first()->id,
+            'qty' => 50,
+            'customer_name' => 'Wipro Industrial',
+            'from_location_id' => $loc3->id,
+            'to_location_id' => $wh3->id,
+            'vendor_id' => $v3->id,
+            'status' => 'DELIVERED',
+            'pallet_mode' => 'OUTWARD',
+            'remarks' => 'Delivered to Bangalore Express Vendor. 3 defective pallets recorded.',
+            'sap_sync_at' => now()->subDays(3)
+        ]);
+
+        PalletMovement::create([
+            'invoice_id' => $inv3->id,
+            'from_status' => 'CREATED',
+            'to_status' => 'IN-TRANSIT',
+            'location_id' => $loc3->id,
+            'user_id' => User::where('email', 'admin@pallet.com')->first()->id,
+            'remarks' => 'Pallet dispatch scan at Plant.'
+        ]);
+
+        PalletMovement::create([
+            'invoice_id' => $inv3->id,
+            'from_status' => 'IN-TRANSIT',
+            'to_status' => 'DELIVERED',
+            'location_id' => $wh3->id,
+            'vendor_id' => $v3->id,
+            'remarks' => 'Received at depot. 47 good, 3 damaged.'
+        ]);
+
+        $p3_stock = PalletStock::where('pallet_id', $p3->id)->where('location_id', $loc3->id)->whereNull('vendor_id')->first();
+        if ($p3_stock) {
+            $p3_stock->update([
+                'curr_stock' => 153,
+                'in_transit' => 0
+            ]);
+        }
+
+        // Add stocks to destination (Vendor 3 at Bangalore Transit WH)
+        PalletStock::create([
+            'pallet_id' => $p3->id,
+            'pallet_code' => $p3->pallet_code,
+            'pallet_name' => $p3->pallet_name,
+            'location_id' => $wh3->id,
+            'vendor_id' => $v3->id,
+            'curr_stock' => 47,
+            'in_transit' => 0,
+            'defective' => 0
+        ]);
+
+        \App\Models\PalletTransaction::create([
+            'transaction_no' => 'TXN-20260519-0001',
+            'invoice_id' => $inv3->id,
+            'source_location_id' => $loc3->id,
+            'destination_location_id' => $wh3->id,
+            'vendor_id' => $v3->id,
+            'pallet_id' => $p3->id,
+            'pallet_code' => $p3->pallet_code,
             'dispatch_qty' => 50,
-            'status' => 'IN-TRANSIT',
-            'dispatch_remarks' => 'Dispatched from CBE Hub to Vendor',
-            'dispatch_at' => now(),
+            'acknowledged_qty' => 47,
+            'defective_qty' => 3,
+            'status' => 'DELIVERED',
+            'dispatch_remarks' => 'Dispatched from Bangalore Plant.',
+            'dispatch_at' => now()->subDays(3),
+            'acknowledgement_remarks' => 'Received at depot. 47 good, 3 damaged.',
+            'acknowledged_at' => now()->subDays(1),
         ]);
     }
 }

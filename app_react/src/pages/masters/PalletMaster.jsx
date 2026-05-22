@@ -10,10 +10,10 @@ const PalletMaster = () => {
     const fetchDropdowns = async () => {
       try {
         const response = await api.get('/masters/dropdowns');
-        if (response.data && response.data.data) {
+        if (response.data) {
           setDropdowns({
-            locations: response.data.data.locations || [],
-            pallet_types: response.data.data.pallet_types || []
+            locations: response.data.locations || [],
+            pallet_types: response.data.pallet_types || []
           });
         }
       } catch (error) {

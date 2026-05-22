@@ -42,7 +42,7 @@ const PalletStatusView = () => {
   const fetchLocations = async () => {
     try {
       const response = await api.get('/locations');
-      setLocations(response.data || []);
+      setLocations(response.data.data || []);
     } catch (error) { }
   };
 

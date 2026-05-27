@@ -11,7 +11,6 @@ use App\Models\Invoice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
-use Illuminate\Support\Facades\DB;
 
 class DcTransferTest extends TestCase
 {
@@ -29,32 +28,21 @@ class DcTransferTest extends TestCase
         $vendorUser1 = User::where('email', 'vendoruser1@logistics.com')->first();
         Sanctum::actingAs($vendorUser1);
 
-        // Get target location (Chennai Vendor Depot mapped to Vendor 1/2)
-        $destLocation = Location::where('location_code', 'MAA-DEPOT')->first();
-        $pallet = Pallet::first();
+        // Get source location (MAA-DEPOT mapped to Vendor 1)
+        $sourceLocation = Location::where('location_code', 'MAA-DEPOT')->first();
+        // Get target location (BLR-TRANS mapped to Vendor 3)
+        $destLocation = Location::where('location_code', 'BLR-TRANS')->first();
+        
+        $pallet = Pallet::where('pallet_code', 'PLT-1002')->first();
 
-        // Check initial stock for Vendor 1 at Coimbatore location (wh1)
-        $wh1 = Location::where('location_code', 'CBE-STOR')->first();
+        // Check initial stock for Vendor 1 at MAA-DEPOT
         $initialStock = PalletStock::where('pallet_id', $pallet->id)
-            ->where('location_id', $wh1->id)
+            ->where('location_id', $sourceLocation->id)
             ->where('vendor_id', $vendorUser1->vendor_id)
             ->first();
 
-        if (!$initialStock) {
-            // Seed some stock for testing if not present
-            $initialStock = PalletStock::create([
-                'pallet_id' => $pallet->id,
-                'pallet_code' => $pallet->pallet_code,
-                'pallet_name' => $pallet->pallet_name,
-                'location_id' => $wh1->id,
-                'vendor_id' => $vendorUser1->vendor_id,
-                'curr_stock' => 50,
-                'in_transit' => 0,
-                'defective' => 0
-            ]);
-        } else {
-            $initialStock->update(['curr_stock' => 50, 'in_transit' => 0]);
-        }
+        $this->assertNotNull($initialStock);
+        $initialStock->update(['curr_stock' => 50, 'in_transit' => 0]);
 
         // 2. Initiate Transfer
         $dcNo = 'DC-TEST-9999';
@@ -62,7 +50,7 @@ class DcTransferTest extends TestCase
             'dc_no' => $dcNo,
             'dc_date' => now()->toDateString(),
             'dc_type' => 'Challan',
-            'from_location_id' => $wh1->id,
+            'from_location_id' => $sourceLocation->id,
             'to_location_id' => $destLocation->id,
             'entries' => [
                 [
@@ -87,16 +75,16 @@ class DcTransferTest extends TestCase
 
         // 5. Assert stock was updated (curr_stock decremented, in_transit incremented)
         $updatedStock = PalletStock::where('pallet_id', $pallet->id)
-            ->where('location_id', $wh1->id)
+            ->where('location_id', $sourceLocation->id)
             ->where('vendor_id', $vendorUser1->vendor_id)
             ->first();
 
         $this->assertEquals(40, $updatedStock->curr_stock);
         $this->assertEquals(10, $updatedStock->in_transit);
 
-        // 6. Log in as destination vendor user (Vendor 1 mapped to MAA-DEPOT) and verify inbound receipt list
-        $vendorUser1 = User::where('email', 'vendoruser1@logistics.com')->first();
-        Sanctum::actingAs($vendorUser1);
+        // 6. Log in as destination vendor user (Vendor 3 mapped to BLR-TRANS) and verify inbound receipt list
+        $vendorUser3 = User::where('email', 'vendor3@express.com')->first();
+        Sanctum::actingAs($vendorUser3);
 
         $listResponse = $this->getJson('/api/inventory?status=IN-TRANSIT&direction=inbound');
         $listResponse->assertStatus(200);
@@ -121,20 +109,19 @@ class DcTransferTest extends TestCase
         $this->assertEquals(8, $transaction->acknowledged_qty);
         $this->assertEquals(2, $transaction->defective_qty);
 
-        // Verify source stock: in_transit is cleared, defective/unacknowledged goes back to source?
-        // Wait, in our logic, decrement in_transit by 10, increment curr_stock by 2 (unacknowledged)
+        // Verify source stock: in_transit is cleared, defective/unacknowledged goes back to source
         $finalSourceStock = PalletStock::where('pallet_id', $pallet->id)
-            ->where('location_id', $wh1->id)
+            ->where('location_id', $sourceLocation->id)
             ->where('vendor_id', $vendorUser1->vendor_id)
             ->first();
 
         $this->assertEquals(42, $finalSourceStock->curr_stock); // 40 + 2
         $this->assertEquals(0, $finalSourceStock->in_transit); // 10 - 10
 
-        // Verify destination stock (Vendor 1 at MAA-DEPOT): curr_stock increased by 8
+        // Verify destination stock (Vendor 3 at BLR-TRANS): curr_stock increased by 8
         $destStock = PalletStock::where('pallet_id', $pallet->id)
             ->where('location_id', $destLocation->id)
-            ->where('vendor_id', $vendorUser1->vendor_id)
+            ->where('vendor_id', $vendorUser3->vendor_id)
             ->first();
 
         $this->assertNotNull($destStock);

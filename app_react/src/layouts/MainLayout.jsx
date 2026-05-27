@@ -21,7 +21,8 @@ import {
   TeamOutlined,
   TagsOutlined,
   BankOutlined,
-  FileTextOutlined
+  FileTextOutlined,
+  ImportOutlined
 } from '@ant-design/icons';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -176,14 +177,15 @@ const MainLayout = ({ children }) => {
           {isVendor ? (
             <>
               <NavItem to="/" icon={<AppstoreOutlined style={{ fontSize: 20 }} />} label="Dashboard" />
-              <NavItem to="/receipt" icon={<InboxOutlined style={{ fontSize: 20 }} />} label="Inventory" />
+              <NavItem to="/receipt" icon={<ImportOutlined style={{ fontSize: 20 }} />} label="Receipts" />
               <NavItem to="/transfer" icon={<SwapOutlined style={{ fontSize: 20 }} />} label="Transfer" />
+              <NavItem to="/inventory" icon={<DatabaseOutlined style={{ fontSize: 20 }} />} label="Inventory" />
               <NavItem to="/reports" icon={<BarChartOutlined style={{ fontSize: 20 }} />} label="Reports" />
             </>
           ) : (
             <>
               <NavItem to="/" icon={<AppstoreOutlined style={{ fontSize: 20 }} />} label="Dashboard" />
-              <NavItem to="/inventory" icon={<DatabaseOutlined style={{ fontSize: 20 }} />} label="Manager" />
+              <NavItem to="/inventory" icon={<DatabaseOutlined style={{ fontSize: 20 }} />} label="Inventory" />
               <NavItem to="/reports/pallet-stock" icon={<BarChartOutlined style={{ fontSize: 20 }} />} label="Reports" />
             </>
           )}

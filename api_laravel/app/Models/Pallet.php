@@ -16,8 +16,19 @@ class Pallet extends Model
         'location_id',
         'pallet_type_id',
         'status', 
+        'no_of_bins',
+        'no_of_inserts',
+        'no_of_pad',
+        'no_of_top',
         'created_by', 
         'updated_by'
+    ];
+
+    protected $casts = [
+        'no_of_bins' => 'integer',
+        'no_of_inserts' => 'integer',
+        'no_of_pad' => 'integer',
+        'no_of_top' => 'integer',
     ];
 
     public function products()

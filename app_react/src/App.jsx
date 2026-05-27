@@ -60,7 +60,7 @@ const App = () => {
             
             {/* Common Protected Routes */}
             <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/inventory" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER']}><InventoryManager /></ProtectedRoute>} />
+            <Route path="/inventory" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER', 'VENDOR']}><InventoryManager /></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER', 'VENDOR']}><ReportsPage /></ProtectedRoute>} />
             <Route path="/reports/pallet-stock" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER', 'VENDOR']}><PalletStockReport /></ProtectedRoute>} />
             <Route path="/reports/pallet-transactions" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN', 'ADMIN', 'USER', 'VENDOR']}><PalletTransactionReport /></ProtectedRoute>} />
@@ -93,6 +93,7 @@ const App = () => {
             <Route path="/masters/users" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
             <Route path="/masters/users/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
             <Route path="/masters/users/edit/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
+            <Route path="/masters/users/view/:id" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><UserMaster /></ProtectedRoute>} />
 
             <Route path="/masters/vendors" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><VendorMaster /></ProtectedRoute>} />
             <Route path="/masters/vendors/add" element={<ProtectedRoute rolesAllowed={['SUPER_ADMIN']}><VendorMaster /></ProtectedRoute>} />

@@ -31,8 +31,22 @@ class PalletStockController extends Controller
             $query->where('location_id', $request->location_id);
         }
 
-        if ($request->filled('vendor_id')) {
-            $query->where('vendor_id', $request->vendor_id);
+        $user = $request->user();
+        $vendorId = null;
+        if ($user) {
+            if ($user instanceof \App\Models\Vendor) {
+                $vendorId = $user->id;
+            } elseif ($user instanceof \App\Models\User && $user->vendor_id) {
+                $vendorId = $user->vendor_id;
+            }
+        }
+
+        if ($vendorId) {
+            $query->where('vendor_id', $vendorId);
+        } else {
+            if ($request->filled('vendor_id')) {
+                $query->where('vendor_id', $request->vendor_id);
+            }
         }
 
         $stocks = $query->paginate(15);
@@ -158,8 +172,22 @@ class PalletStockController extends Controller
             $query->where('location_id', $request->location_id);
         }
 
-        if ($request->filled('vendor_id')) {
-            $query->where('vendor_id', $request->vendor_id);
+        $user = $request->user();
+        $vendorId = null;
+        if ($user) {
+            if ($user instanceof \App\Models\Vendor) {
+                $vendorId = $user->id;
+            } elseif ($user instanceof \App\Models\User && $user->vendor_id) {
+                $vendorId = $user->vendor_id;
+            }
+        }
+
+        if ($vendorId) {
+            $query->where('vendor_id', $vendorId);
+        } else {
+            if ($request->filled('vendor_id')) {
+                $query->where('vendor_id', $request->vendor_id);
+            }
         }
 
         if ($request->filled('pallet_type_id')) {
@@ -193,8 +221,11 @@ class PalletStockController extends Controller
         }
 
         if ($request->filled('invoice_no')) {
-            $query->whereHas('invoice', function($q) use ($request) {
-                $q->where('invoice_no', 'like', '%' . $request->invoice_no . '%');
+            $invoiceNo = $request->invoice_no;
+            $query->where(function($q) use ($invoiceNo) {
+                $q->whereHas('invoice', function($sub) use ($invoiceNo) {
+                    $sub->where('invoice_no', 'like', '%' . $invoiceNo . '%');
+                })->orWhere('dc_no', 'like', '%' . $invoiceNo . '%');
             });
         }
 

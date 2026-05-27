@@ -17,7 +17,7 @@ class InventoryController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['from_date', 'to_date', 'customer_code', 'from_location_id', 'to_location_id', 'pallet_code', 'status']);
+        $filters = $request->only(['from_date', 'to_date', 'customer_code', 'from_location_id', 'to_location_id', 'pallet_code', 'status', 'invoice_no', 'dc_no', 'search', 'direction']);
         $invoices = $this->inventoryService->getInvoiceList($filters, $request->user());
         
         return response()->json([
@@ -43,6 +43,16 @@ class InventoryController extends Controller
             'to_location_id' => 'nullable|exists:locations,id',
         ]);
 
+        if (str_starts_with($id, 'txn_')) {
+            $transactionId = (int) substr($id, 4);
+            $transaction = $this->inventoryService->updateTransactionStatus($transactionId, $request->all(), $request->user());
+            return response()->json([
+                'success' => true,
+                'message' => 'Pallet transaction status updated successfully',
+                'data' => $transaction
+            ]);
+        }
+
         $invoice = $this->inventoryService->updatePalletStatus($id, $request->all(), $request->user());
 
         return response()->json([
@@ -60,5 +70,35 @@ class InventoryController extends Controller
             'success' => true,
             'data' => $invoice->movements
         ]);
+    }
+
+    public function initiateTransfer(Request $request)
+    {
+        $request->validate([
+            'dc_no' => 'required|string|unique:pallet_transactions,dc_no',
+            'dc_date' => 'required|date',
+            'dc_type' => 'required|string',
+            'from_location_id' => 'nullable|exists:locations,id',
+            'to_location_id' => 'required|exists:locations,id',
+            'entries' => 'required|array|min:1',
+            'entries.*.pallet_id' => 'required|exists:pallets,id',
+            'entries.*.qty' => 'required|integer|min:1',
+            'entries.*.to_location_id' => 'nullable|exists:locations,id',
+        ]);
+
+        try {
+            $transfers = $this->inventoryService->createVendorTransfer($request->all(), $request->user());
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Vendor transfer initiated successfully',
+                'data' => $transfers
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 422);
+        }
     }
 }

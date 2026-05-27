@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Table, Button, Input, Space, Card, Form, Switch, message, Typography, Tag, Popconfirm } from 'antd';
-import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Table, Button, Input, Space, Card, Form, Switch, message, Typography, Tag, Popconfirm, Spin, Descriptions, Modal } from 'antd';
+import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, EyeOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import api from '../api/axios';
 
@@ -14,7 +14,8 @@ const MasterCRUD = ({
   searchPlaceholder = "Search...",
   idField = "id",
   hideSearch = false,
-  beforeEdit = null
+  beforeEdit = null,
+  renderView = null
 }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -22,13 +23,15 @@ const MasterCRUD = ({
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
   const [form] = Form.useForm();
   const [searchText, setSearchText] = useState('');
+  const [viewData, setViewData] = useState(null);
 
   const navigate = useNavigate();
   const location = useLocation();
   const params = useParams();
 
+  const isViewMode = location.pathname.includes('/view/');
   const isAddMode = location.pathname.endsWith('/add');
-  const isEditMode = !!params.id;
+  const isEditMode = !!params.id && !isViewMode;
   const isFormMode = isAddMode || isEditMode;
 
   const fetchData = useCallback(async (page = 1, search = '') => {
@@ -61,14 +64,18 @@ const MasterCRUD = ({
   }, [fetchData, isFormMode]);
 
   useEffect(() => {
-    if (isEditMode) {
+    if (isEditMode || isViewMode) {
       const loadRecord = async () => {
         setFormLoading(true);
         try {
           const response = await api.get(`/${endpoint}/${params.id}`);
-          const record = response.data.data;
-          const transformedRecord = beforeEdit ? beforeEdit(record) : record;
-          form.setFieldsValue(transformedRecord);
+          const record = response.data;
+          setViewData(record);
+          
+          if (isEditMode) {
+            const transformedRecord = beforeEdit ? beforeEdit(record) : record;
+            form.setFieldsValue(transformedRecord);
+          }
         } catch (error) {
           message.error(`Failed to load ${title} details`);
           navigate(`/masters/${endpoint}`);
@@ -81,7 +88,7 @@ const MasterCRUD = ({
       form.resetFields();
       form.setFieldsValue({ status: 1 });
     }
-  }, [isEditMode, isAddMode, params.id, endpoint, beforeEdit, form, navigate, title]);
+  }, [isEditMode, isViewMode, isAddMode, params.id, endpoint, beforeEdit, form, navigate, title]);
 
   const handleSearch = (value) => {
     setSearchText(value);
@@ -132,9 +139,10 @@ const MasterCRUD = ({
     {
       title: 'Action',
       key: 'action',
-      width: 120,
+      width: 150,
       render: (_, record) => (
         <Space size="middle">
+          <Button type="text" icon={<EyeOutlined />} onClick={() => navigate(`/masters/${endpoint}/view/${record[idField]}`)} />
           <Button type="text" icon={<EditOutlined />} onClick={() => navigate(`/masters/${endpoint}/edit/${record[idField]}`)} />
           <Popconfirm title="Are you sure to delete?" onConfirm={() => handleDelete(record[idField])}>
             <Button type="text" danger icon={<DeleteOutlined />} />
@@ -146,36 +154,71 @@ const MasterCRUD = ({
 
   if (isFormMode) {
     return (
-      <Card bordered={false} className="master-card" loading={formLoading}>
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 16 }}>
-          <Button onClick={() => navigate(`/masters/${endpoint}`)}>Back</Button>
-          <Title level={4} style={{ margin: 0 }}>
-            {isEditMode ? `Edit ${title}` : `Add New ${title}`}
-          </Title>
-        </div>
-        <Form form={form} layout="vertical" onFinish={onFinish} style={{ maxWidth: 600 }}>
-          {formFields}
-          <Form.Item
-            name="status"
-            label="Status"
-            valuePropName="checked"
-            getValueProps={(value) => ({ checked: value === 1 })}
-            normalize={(value) => (value ? 1 : 0)}
-            initialValue={1}
-          >
-            <Switch checkedChildren="Active" unCheckedChildren="Inactive" />
-          </Form.Item>
-          <Form.Item>
-            <Space>
-              <Button type="primary" htmlType="submit">
-                {isEditMode ? 'Update' : 'Save'}
-              </Button>
-              <Button onClick={() => navigate(`/masters/${endpoint}`)}>
-                Cancel
-              </Button>
-            </Space>
-          </Form.Item>
-        </Form>
+      <Card bordered={false} className="master-card">
+        <Spin spinning={formLoading}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 16 }}>
+            <Button onClick={() => navigate(`/masters/${endpoint}`)}>Back</Button>
+            <Title level={4} style={{ margin: 0 }}>
+              {isEditMode ? `Edit ${title}` : `Add New ${title}`}
+            </Title>
+          </div>
+          <Form form={form} layout="vertical" onFinish={onFinish} style={{ maxWidth: 600 }}>
+            {formFields}
+            <Form.Item
+              name="status"
+              label="Status"
+              valuePropName="checked"
+              getValueProps={(value) => ({ checked: value === 1 })}
+              normalize={(value) => (value ? 1 : 0)}
+              initialValue={1}
+            >
+              <Switch checkedChildren="Active" unCheckedChildren="Inactive" />
+            </Form.Item>
+            <Form.Item>
+              <Space>
+                <Button type="primary" htmlType="submit">
+                  {isEditMode ? 'Update' : 'Save'}
+                </Button>
+                <Button onClick={() => navigate(`/masters/${endpoint}`)}>
+                  Cancel
+                </Button>
+              </Space>
+            </Form.Item>
+          </Form>
+        </Spin>
+      </Card>
+    );
+  }
+
+  if (isViewMode) {
+    return (
+      <Card bordered={false} className="master-card">
+        <Spin spinning={formLoading}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 16 }}>
+            <Button onClick={() => navigate(`/masters/${endpoint}`)}>Back</Button>
+            <Title level={4} style={{ margin: 0 }}>
+              {title} Details
+            </Title>
+          </div>
+          {viewData ? (
+            renderView ? renderView(viewData) : (
+              <Descriptions column={1} bordered size="small" style={{ maxWidth: 600 }}>
+                {columns.map(col => (
+                  <Descriptions.Item key={col.key || col.dataIndex} label={col.title}>
+                    {col.render ? col.render(viewData[col.dataIndex], viewData) : (viewData[col.dataIndex] ?? 'N/A')}
+                  </Descriptions.Item>
+                ))}
+                <Descriptions.Item label="Status">
+                  <Tag color={viewData.status === 1 ? 'green' : 'red'}>
+                    {viewData.status === 1 ? 'ACTIVE' : 'INACTIVE'}
+                  </Tag>
+                </Descriptions.Item>
+              </Descriptions>
+            )
+          ) : (
+            <div style={{ padding: 24, textAlign: 'center' }}>No data loaded</div>
+          )}
+        </Spin>
       </Card>
     );
   }

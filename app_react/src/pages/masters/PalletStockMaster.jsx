@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Table, Button, Input, Space, Card, Form, Select, InputNumber, message, Typography, Popconfirm } from 'antd';
+import { Table, Button, Input, Space, Card, Form, Select, InputNumber, message, Typography, Popconfirm, Spin } from 'antd';
 import { SearchOutlined, PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import api from '../../api/axios';
@@ -74,7 +74,7 @@ const PalletStockMaster = () => {
         setFormLoading(true);
         try {
           const response = await api.get(`/pallet-stocks/${params.id}`);
-          const record = response.data.data;
+          const record = response.data;
           form.setFieldsValue({
             pallet_id: record.pallet_id,
             location_id: record.location_id,
@@ -190,72 +190,74 @@ const PalletStockMaster = () => {
 
   if (isFormMode) {
     return (
-      <Card bordered={false} className="master-card" loading={formLoading}>
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 16 }}>
-          <Button onClick={() => navigate('/masters/pallet-stocks')}>Back</Button>
-          <Title level={4} style={{ margin: 0 }}>
-            {isEditMode ? 'Edit Pallet Stock' : 'Add New Pallet Stock'}
-          </Title>
-        </div>
-        <Form form={form} layout="vertical" onFinish={onFinish} style={{ maxWidth: 600 }}>
-          <Form.Item name="pallet_id" label="Pallet" rules={[{ required: true, message: 'Please select a pallet' }]}>
-            <Select
-              placeholder="Select Pallet"
-              disabled={isEditMode}
-              showSearch
-              optionFilterProp="children"
-              onChange={(value) => {
-                const selectedPallet = dropdowns.pallets.find(p => p.id === value);
-                if (selectedPallet && selectedPallet.location_id) {
-                  form.setFieldsValue({ location_id: selectedPallet.location_id });
-                }
-              }}
-            >
-              {dropdowns.pallets.map(p => (
-                <Select.Option key={p.id} value={p.id}>{p.pallet_code}</Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="location_id" label="Location">
-            <Select placeholder="Select Location" disabled={isEditMode} allowClear showSearch optionFilterProp="children">
-              {dropdowns.locations.map(l => (
-                <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Form.Item name="vendor_id" label="Vendor">
-            <Select placeholder="Select Vendor" disabled={isEditMode} allowClear showSearch optionFilterProp="children">
-              {dropdowns.vendors.map(v => (
-                <Select.Option key={v.id} value={v.id}>{v.name} ({v.vendor_code})</Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <div style={{ display: 'flex', gap: 16 }}>
-            <Form.Item name="curr_stock" label="Current Stock" rules={[{ required: true, message: 'Required' }]} style={{ flex: 1 }}>
-              <InputNumber min={0} style={{ width: '100%' }} />
-            </Form.Item>
-            <Form.Item name="in_transit" label="In Transit" rules={[{ required: true, message: 'Required' }]} style={{ flex: 1 }}>
-              <InputNumber min={0} style={{ width: '100%' }} />
-            </Form.Item>
-            <Form.Item name="defective" label="Defective" rules={[{ required: true, message: 'Required' }]} style={{ flex: 1 }}>
-              <InputNumber min={0} style={{ width: '100%' }} />
-            </Form.Item>
+      <Card bordered={false} className="master-card">
+        <Spin spinning={formLoading}>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 16 }}>
+            <Button onClick={() => navigate('/masters/pallet-stocks')}>Back</Button>
+            <Title level={4} style={{ margin: 0 }}>
+              {isEditMode ? 'Edit Pallet Stock' : 'Add New Pallet Stock'}
+            </Title>
           </div>
+          <Form form={form} layout="vertical" onFinish={onFinish} style={{ maxWidth: 600 }}>
+            <Form.Item name="pallet_id" label="Pallet" rules={[{ required: true, message: 'Please select a pallet' }]}>
+              <Select
+                placeholder="Select Pallet"
+                disabled={isEditMode}
+                showSearch
+                optionFilterProp="children"
+                onChange={(value) => {
+                  const selectedPallet = dropdowns.pallets.find(p => p.id === value);
+                  if (selectedPallet && selectedPallet.location_id) {
+                    form.setFieldsValue({ location_id: selectedPallet.location_id });
+                  }
+                }}
+              >
+                {dropdowns.pallets.map(p => (
+                  <Select.Option key={p.id} value={p.id}>{p.pallet_code}</Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
 
-          <Form.Item style={{ marginTop: 24 }}>
-            <Space>
-              <Button type="primary" htmlType="submit">
-                {isEditMode ? 'Update' : 'Save'}
-              </Button>
-              <Button onClick={() => navigate('/masters/pallet-stocks')}>
-                Cancel
-              </Button>
-            </Space>
-          </Form.Item>
-        </Form>
+            <Form.Item name="location_id" label="Location">
+              <Select placeholder="Select Location" disabled={isEditMode} allowClear showSearch optionFilterProp="children">
+                {dropdowns.locations.map(l => (
+                  <Select.Option key={l.id} value={l.id}>{l.location_name}</Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+
+            <Form.Item name="vendor_id" label="Vendor">
+              <Select placeholder="Select Vendor" disabled={isEditMode} allowClear showSearch optionFilterProp="children">
+                {dropdowns.vendors.map(v => (
+                  <Select.Option key={v.id} value={v.id}>{v.name} ({v.vendor_code})</Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+
+            <div style={{ display: 'flex', gap: 16 }}>
+              <Form.Item name="curr_stock" label="Current Stock" rules={[{ required: true, message: 'Required' }]} style={{ flex: 1 }}>
+                <InputNumber min={0} style={{ width: '100%' }} />
+              </Form.Item>
+              <Form.Item name="in_transit" label="In Transit" rules={[{ required: true, message: 'Required' }]} style={{ flex: 1 }}>
+                <InputNumber min={0} style={{ width: '100%' }} />
+              </Form.Item>
+              <Form.Item name="defective" label="Defective" rules={[{ required: true, message: 'Required' }]} style={{ flex: 1 }}>
+                <InputNumber min={0} style={{ width: '100%' }} />
+              </Form.Item>
+            </div>
+
+            <Form.Item style={{ marginTop: 24 }}>
+              <Space>
+                <Button type="primary" htmlType="submit">
+                  {isEditMode ? 'Update' : 'Save'}
+                </Button>
+                <Button onClick={() => navigate('/masters/pallet-stocks')}>
+                  Cancel
+                </Button>
+              </Space>
+            </Form.Item>
+          </Form>
+        </Spin>
       </Card>
     );
   }

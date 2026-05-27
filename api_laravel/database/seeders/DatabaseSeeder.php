@@ -134,7 +134,11 @@ class DatabaseSeeder extends Seeder
             'pallet_name' => 'Heavy Duty Wooden Pallet', 
             'location_id' => $loc1->id, 
             'pallet_type_id' => $woodenType->id,
-            'status' => 1
+            'status' => 1,
+            'no_of_bins' => 12,
+            'no_of_inserts' => 6,
+            'no_of_pad' => 4,
+            'no_of_top' => 2
         ]);
         
         $p2 = Pallet::create([
@@ -142,7 +146,11 @@ class DatabaseSeeder extends Seeder
             'pallet_name' => 'Standard Plastic Pallet', 
             'location_id' => $loc2->id, 
             'pallet_type_id' => $plasticType->id,
-            'status' => 1
+            'status' => 1,
+            'no_of_bins' => 8,
+            'no_of_inserts' => 4,
+            'no_of_pad' => 2,
+            'no_of_top' => 1
         ]);
         
         $p3 = Pallet::create([
@@ -150,7 +158,11 @@ class DatabaseSeeder extends Seeder
             'pallet_name' => 'Euro Pallet', 
             'location_id' => $loc3->id, 
             'pallet_type_id' => $steelType->id,
-            'status' => 1
+            'status' => 1,
+            'no_of_bins' => 10,
+            'no_of_inserts' => 5,
+            'no_of_pad' => 3,
+            'no_of_top' => 2
         ]);
 
         // Seed initial stocks (PALLET A at Plant Location = 100)
@@ -276,6 +288,37 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
             'role_id' => $vendorRole->id,
             'address' => '789 Express Ave, Bangalore',
+            'status' => 1
+        ]);
+
+        // Seed users for vendors
+        User::create([
+            'name' => 'ABC Logistics Vendor User',
+            'email' => 'vendoruser1@logistics.com',
+            'password' => Hash::make('password'),
+            'role_id' => $vendorRole->id,
+            'vendor_id' => $v1->id,
+            'location_id' => $wh1->id, // Primary location
+            'status' => 1
+        ]);
+
+        User::create([
+            'name' => 'Southern Traders Vendor',
+            'email' => 'vendor2@traders.com',
+            'password' => Hash::make('password'),
+            'role_id' => $vendorRole->id,
+            'vendor_id' => $v2->id,
+            'location_id' => $wh2->id, // Primary location
+            'status' => 1
+        ]);
+
+        User::create([
+            'name' => 'Bangalore Express Vendor',
+            'email' => 'vendor3@express.com',
+            'password' => Hash::make('password'),
+            'role_id' => $vendorRole->id,
+            'vendor_id' => $v3->id,
+            'location_id' => $wh3->id, // Primary location
             'status' => 1
         ]);
 
@@ -471,5 +514,44 @@ class DatabaseSeeder extends Seeder
             'acknowledgement_remarks' => 'Received at depot. 47 good, 3 damaged.',
             'acknowledged_at' => now()->subDays(1),
         ]);
+
+        // Scenario 4: Vendor to Vendor Transfer (Vendor 1 to Vendor 3).
+        // It has invoice_no = null, dc_no = 'DC-2026-0001', from_location = wh2, to_location = wh3.
+        // Vendor 1 initially had 35 stock of PLT-1002, now has 25 current stock and 10 in_transit.
+        // It is stored directly in pallet_transactions and bypasses invoices.
+        $txn4 = \App\Models\PalletTransaction::create([
+            'transaction_no' => 'TXN-20260525-9999',
+            'invoice_id' => null,
+            'dc_no' => 'DC-2026-0001',
+            'dc_date' => now()->subDays(1)->toDateString(),
+            'dc_type' => 'Challan',
+            'source_location_id' => $wh2->id,
+            'destination_location_id' => $wh3->id,
+            'vendor_id' => $v3->id,
+            'pallet_id' => $p2->id,
+            'pallet_code' => $p2->pallet_code,
+            'dispatch_qty' => 10,
+            'status' => 'IN-TRANSIT',
+            'dispatch_remarks' => 'Vendor to Vendor transfer from ABC Logistics to Bangalore Express.',
+            'dispatch_at' => now()->subDays(1),
+        ]);
+
+        PalletMovement::create([
+            'invoice_id' => null,
+            'pallet_transaction_id' => $txn4->id,
+            'from_status' => 'CREATED',
+            'to_status' => 'IN-TRANSIT',
+            'location_id' => $wh2->id,
+            'vendor_id' => $v1->id,
+            'remarks' => 'Dispatched by Vendor 1 under DC-2026-0001.'
+        ]);
+
+        $v1_stock = PalletStock::where('pallet_id', $p2->id)->where('location_id', $wh2->id)->where('vendor_id', $v1->id)->first();
+        if ($v1_stock) {
+            $v1_stock->update([
+                'curr_stock' => 25,
+                'in_transit' => 10
+            ]);
+        }
     }
 }

@@ -79,11 +79,18 @@ const PalletTransactionReport = () => {
   const txnColumns = [
     { title: 'TRANSACTION ID', dataIndex: 'transaction_no', key: 'transaction_no', width: 160 },
     {
-      title: 'INVOICE REF',
-      dataIndex: ['invoice', 'invoice_no'],
-      key: 'invoice_no',
-      width: 130,
-      render: (text) => text || '-'
+      title: 'INVOICE / DC REF',
+      key: 'invoice_dc_ref',
+      width: 155,
+      render: (_, record) => {
+        if (record.invoice?.invoice_no) {
+          return <span>INV: <Text strong style={{ color: '#52c41a' }}>{record.invoice.invoice_no}</Text></span>;
+        }
+        if (record.dc_no) {
+          return <span>DC: <Text strong style={{ color: '#096dd9' }}>{record.dc_no}</Text></span>;
+        }
+        return '-';
+      }
     },
     { title: 'PALLET CODE', dataIndex: 'pallet_code', key: 'pallet_code', width: 120 },
     {
@@ -179,8 +186,8 @@ const PalletTransactionReport = () => {
               </Form.Item>
             </div>
             <div>
-              <Form.Item name="invoice_no" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Invoice Ref</span>} style={{ marginBottom: 0 }}>
-                <Input placeholder="INV-..." style={{ height: 35 }} />
+              <Form.Item name="invoice_no" label={<span style={{ fontSize: 11, color: '#8c8c8c' }}>Invoice / DC Ref</span>} style={{ marginBottom: 0 }}>
+                <Input placeholder="INV- / DC-..." style={{ height: 35 }} />
               </Form.Item>
             </div>
             <div>

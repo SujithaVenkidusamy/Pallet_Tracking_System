@@ -25,12 +25,19 @@ const MobileReports = () => {
   const fetchReports = async (filters = {}) => {
     setLoading(true);
     try {
-      const response = await api.get('/inventory', { params: filters });
-      const formattedData = (response.data.data || []).map(item => ({
+      const params = {
+        ...filters,
+        location_id: filters.from_location_id || undefined,
+      };
+      const response = await api.get('/reports/pallet-stock', { params });
+      const rawData = response.data?.data || response.data || [];
+      const list = Array.isArray(rawData) ? rawData : (rawData.data || []);
+      const formattedData = list.map(item => ({
         key: item.id,
-        code: item.pallet?.pallet_code,
-        name: item.product?.product_name,
-        stock: item.qty
+        code: item.pallet_code || item.pallet?.pallet_code,
+        name: item.pallet_name || item.pallet?.pallet_name,
+        curr_stock: item.curr_stock || 0,
+        in_transit: item.in_transit || 0
       }));
       setData(formattedData);
     } catch (error) {
@@ -71,10 +78,17 @@ const MobileReports = () => {
     },
     {
       title: <span className="mobile-label" style={{ textAlign: 'right', display: 'block' }}>STOCK QTY</span>,
-      dataIndex: 'stock',
-      key: 'stock',
+      dataIndex: 'curr_stock',
+      key: 'curr_stock',
       align: 'right',
       render: (text) => <Text strong style={{ fontSize: 14, color: '#000' }}>{text}</Text>
+    },
+    {
+      title: <span className="mobile-label" style={{ textAlign: 'right', display: 'block' }}>IN-TRANSIT</span>,
+      dataIndex: 'in_transit',
+      key: 'in_transit',
+      align: 'right',
+      render: (text) => <Text strong style={{ fontSize: 14, color: '#d46b08' }}>{text || 0}</Text>
     },
   ];
 

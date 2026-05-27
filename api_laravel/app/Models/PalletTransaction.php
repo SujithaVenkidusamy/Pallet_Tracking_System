@@ -12,6 +12,9 @@ class PalletTransaction extends Model
     protected $fillable = [
         'transaction_no',
         'invoice_id',
+        'dc_no',
+        'dc_date',
+        'dc_type',
         'source_location_id',
         'destination_location_id',
         'vendor_id',
@@ -32,6 +35,7 @@ class PalletTransaction extends Model
     protected $casts = [
         'dispatch_at' => 'datetime',
         'acknowledged_at' => 'datetime',
+        'dc_date' => 'date',
     ];
 
     public function invoice()

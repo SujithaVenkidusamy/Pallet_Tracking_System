@@ -30,33 +30,10 @@ class VendorController extends Controller
         $validated = $request->validate([
             'vendor_code' => 'required|unique:vendors',
             'name' => 'required',
-            'contact_person' => 'nullable|string',
-            'mobile_no' => 'nullable|string',
-            'email' => 'required|email|unique:vendors',
-            'password' => 'nullable|min:6',
-            'address' => 'nullable|string',
-            'role_id' => 'required|exists:roles,id',
             'status' => 'required|in:0,1',
-            'location_ids' => 'nullable|array',
-            'location_ids.*' => 'exists:locations,id',
         ]);
         
-        $password = $request->password ?: 'password';
-        $validated['password'] = Hash::make($password);
-        
-        $vendor = DB::transaction(function() use ($validated) {
-            $vendor = Vendor::create($validated);
-            if (!empty($validated['location_ids'])) {
-                // Sync locations, defaulting status to 1 (active)
-                $syncData = [];
-                foreach ($validated['location_ids'] as $locId) {
-                    $syncData[$locId] = ['status' => 1];
-                }
-                $vendor->locations()->sync($syncData);
-            }
-            return $vendor;
-        });
-        
+        $vendor = Vendor::create($validated);
         return response()->json(['success' => true, 'data' => $vendor->load(['role', 'locations'])]);
     }
 
@@ -67,33 +44,10 @@ class VendorController extends Controller
         $validated = $request->validate([
             'vendor_code' => 'required|unique:vendors,vendor_code,' . $id,
             'name' => 'required',
-            'contact_person' => 'nullable|string',
-            'mobile_no' => 'nullable|string',
-            'email' => 'required|email|unique:vendors,email,' . $id,
-            'address' => 'nullable|string',
-            'role_id' => 'required|exists:roles,id',
             'status' => 'required|in:0,1',
-            'location_ids' => 'nullable|array',
-            'location_ids.*' => 'exists:locations,id',
         ]);
         
-        if ($request->filled('password')) {
-            $validated['password'] = Hash::make($request->password);
-        }
-        
-        DB::transaction(function() use ($vendor, $validated) {
-            $vendor->update($validated);
-            if (isset($validated['location_ids'])) {
-                $syncData = [];
-                foreach ($validated['location_ids'] as $locId) {
-                    $syncData[$locId] = ['status' => 1];
-                }
-                $vendor->locations()->sync($syncData);
-            } else {
-                $vendor->locations()->detach();
-            }
-        });
-        
+        $vendor->update($validated);
         return response()->json(['success' => true, 'data' => $vendor->load(['role', 'locations'])]);
     }
 

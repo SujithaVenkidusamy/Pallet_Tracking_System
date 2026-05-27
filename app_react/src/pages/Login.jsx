@@ -31,15 +31,15 @@ const Login = () => {
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: '#f0f2f5', padding: '16px' }}>
-      <Card style={{ width: '100%', maxWidth: 400, borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.1)' }}>
-        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+    <div className="login-container">
+      <Card className="login-card">
+        <div className="login-logo-container">
           <img 
             src="/pricol_logo.png" 
             alt="Pricol Logo" 
-            style={{ maxWidth: '200px', height: 'auto', marginBottom: 16 }} 
+            className="login-logo" 
           />
-          <Title level={3} style={{ margin: 0 }}>Pallet Tracking System</Title>
+          <Title level={3} className="login-title" style={{ margin: 0 }}>Pallet Tracking System</Title>
         </div>
 
         <Form name="login" onFinish={onFinish} layout="vertical" size="large">

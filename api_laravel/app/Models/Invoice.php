@@ -9,7 +9,7 @@ class Invoice extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'invoice_no', 'invoice_date', 'plant', 
+        'invoice_no', 'dc_no', 'invoice_date', 'plant', 
         'pallet_id', 'product_id', 'qty', 'customer_name', 
         'from_location_id', 'to_location_id', 'vendor_id', 'status', 
         'pallet_mode', 'remarks', 'sap_sync_at'

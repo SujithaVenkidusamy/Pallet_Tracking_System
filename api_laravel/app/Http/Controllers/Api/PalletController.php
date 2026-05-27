@@ -28,6 +28,10 @@ class PalletController extends Controller
             'location_id' => 'nullable|exists:locations,id',
             'pallet_type_id' => 'nullable|exists:pallet_types,id',
             'status' => 'required|in:0,1',
+            'no_of_bins' => 'required|integer|min:0',
+            'no_of_inserts' => 'required|integer|min:0',
+            'no_of_pad' => 'required|integer|min:0',
+            'no_of_top' => 'required|integer|min:0',
         ]);
         
         $pallet = Pallet::create($validated);
@@ -43,6 +47,10 @@ class PalletController extends Controller
             'location_id' => 'nullable|exists:locations,id',
             'pallet_type_id' => 'nullable|exists:pallet_types,id',
             'status' => 'required|in:0,1',
+            'no_of_bins' => 'required|integer|min:0',
+            'no_of_inserts' => 'required|integer|min:0',
+            'no_of_pad' => 'required|integer|min:0',
+            'no_of_top' => 'required|integer|min:0',
         ]);
         
         $pallet->update($validated);

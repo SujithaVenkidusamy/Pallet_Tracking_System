@@ -38,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Inventory / Pallet Tracking
     Route::get('/inventory', [InventoryController::class, 'index']);
     Route::post('/inventory/sync', [InventoryController::class, 'sync']);
+    Route::post('/inventory/transfer', [InventoryController::class, 'initiateTransfer']);
     Route::put('/inventory/{id}', [InventoryController::class, 'update']);
     Route::get('/inventory/{id}/history', [InventoryController::class, 'history']);
 
@@ -52,8 +53,8 @@ Route::middleware('auth:sanctum')->group(function () {
             'success' => true,
             'data' => [
                 'total_pallets' => \App\Models\Pallet::count(),
-                'in_transit' => \App\Models\Invoice::where('status', 'IN-TRANSIT')->count(),
-                'delivered' => \App\Models\Invoice::where('status', 'DELIVERED')->count(),
+                'in_transit' => \App\Models\PalletTransaction::where('status', 'IN-TRANSIT')->count(),
+                'delivered' => \App\Models\PalletTransaction::where('status', 'DELIVERED')->count(),
                 'total_users' => \App\Models\User::count() + \App\Models\Vendor::count(),
                 'recent_movements' => \App\Models\PalletMovement::with(['user', 'vendor', 'location'])->orderBy('created_at', 'desc')->take(5)->get()
             ]
